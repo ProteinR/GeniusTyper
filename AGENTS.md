@@ -211,7 +211,7 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
 - **Engines** (Диктовка → Распознавание, `RecognitionPage.swift`: "На этом Mac | Через интернет"):
   local **Parakeet Ultra** (`parakeetUltra`; Moondream's
   post-trained v3, same architecture and speed, int8 encoder, ~630 MB, folder
-  `FluidAudio/Models/parakeet-ultra`; FluidAudio 0.17.7, CoreML on the Neural Engine, 25 European
+  `FluidAudio/Models/parakeet-ultra`; FluidAudio 0.18.5, CoreML on the Neural Engine, 25 European
   languages with automatic detection; RU/EN is what matters). **Parakeet TDT 0.6B v3** was removed
   from the choice in 0.22.0 (the owner: Ultra is better everywhere): a stored `parakeetV3` becomes
   Ultra (downloaded if missing), an old v3 folder gets a "Удалить" row; the helper still accepts
@@ -222,7 +222,23 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   English ("gravitate", "communicate" where v3 heard "predicate", "integrate"), a little better on
   Russian (English terms in Latin: "editable", "Inventory List"), fewer uh/um; its slips: rare
   Ukrainian letters (є, і), 6 `<unk>` against 1. Whisper transcripts are no reference (they
-  hallucinate in silence, guess wrong languages, smooth speech). Cloud ones via
+  hallucinate in silence, guess wrong languages, smooth speech).
+  **Ultra kept on 2026-12-03** after newer models were compared on the owner's microphone track
+  (451 chunks, 46 min: two Russian meetings with English terms, an English lesson and meeting;
+  the 303 chunks where models differed judged by `openai/gpt-transcribe` via OpenRouter, Whisper
+  turbo as a second opinion; word errors on those chunks RU / EN): Ultra 13.0 / 13.7 %;
+  **Fluid Speech Pro** (FluidVoice, a fine-tune of Ultra, `FluidVoice-Labs/fluid-speech-pro-coreml`)
+  11.9 / 14.3 %, a tie on Russian (the judges disagree), writes near-verbatim ("вот", repeats),
+  2.5× the memory (160 MB); **Nemotron Unified ASR 0.6B** (NVIDIA, in FluidAudio since 0.18.0)
+  24.4 / 10.7 % with language auto, 13.9 / 10.7 % with `ru`: better English, worse Russian
+  ("прот", "Себра Твадцать один"), English terms in Russian speech mangled, half the CPU, 1.2 GB.
+  All answer a 4–12 s phrase in ~50 ms. Moving from FluidAudio 0.17.7 to 0.18.5 left Ultra's
+  text the same (fillers only, 14 of 451) with 7 % less CPU; the first load after it recompiles
+  the encoder for the Neural Engine once (~13 s, then 0.45 s). Pitfall: `AsrModels.load(from:)`
+  loads `<parent>/<repo folder>`, not the folder given (it silently downloaded Ultra in place of
+  another model); `AsrModels.loadLocal(from:)` reads exactly that folder. The benchmark (chunks,
+  the cloud reference, scripts) is kept in a private local folder `asr-bench` next to this
+  project, never in this public repository. Cloud ones via
   the OpenAI-compatible `/audio/transcriptions` (0.22.0, asked 2026-11-19): a provider menu (Groq,
   OpenAI, OpenRouter, "Другой сервис" with its own address; no Anthropic: its API has no speech-to-text, so the greyed
   menu item of 0.22.0 was removed in 0.22.1 at the owner's request), the key opened by "Добавить ключ / Заменить" with "Отмена" and "Сохранить и

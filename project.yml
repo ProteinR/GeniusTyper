@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.24.1"
-    CURRENT_PROJECT_VERSION: "60"
+    MARKETING_VERSION: "0.24.2"
+    CURRENT_PROJECT_VERSION: "61"
     # No Apple Developer account: ad-hoc signing, no hardened runtime (scripts/install.sh re-signs
     # with the local certificate so the Input Monitoring permission survives rebuilds).
     DEVELOPMENT_TEAM: ""
@@ -22,7 +22,7 @@ packages:
   # diarization and the NeMo text normalizer are left out (only ASR is needed).
   FluidAudio:
     url: https://github.com/FluidInference/FluidAudio
-    from: 0.17.7
+    from: 0.18.5
     traits: []
   # Reads Telegram's encrypted database for the senders of voice messages, only in
   # GeniusTyperEngine (it has its own sqlite3; the app uses the system SQLite).
