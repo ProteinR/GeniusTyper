@@ -24,7 +24,7 @@ Silicon (M1, M2, M3, M4, M5):
   service.
 
 <p align="center"><img src="docs/images/dictation.gif" width="640" alt="Dictation in Russian and then English: a pill at the bottom of the screen with a red dot breathing with the voice; the words are written in it letter by letter as they are spoken, while a card shows the app's and the speech model's CPU use and memory"></p>
-<p align="center"><sub>A real recording: Russian, then English, transcribed on the Mac as you speak. The card shows the CPU and memory measured live while it was recorded.</sub></p>
+<p align="center"><sub>A real recording: Russian, then English, transcribed on the Mac as you speak. The card shows the CPU (share of one core, M3 Pro) and memory measured live while it was recorded.</sub></p>
 
 It replaces three apps — **Caramba Switcher** (or Punto Switcher), **Maccy** and **TypeWhisper**
 (or superwhisper, MacWhisper dictation) — with one icon, one login item and ~23 MB of memory.
@@ -105,7 +105,7 @@ Language switches it for the app alone.
 - **Words as you speak**, right in the pill: a red dot breathes with your voice, the words are
   written letter by letter, each letter born split into colours that converge, as through a prism.
   The local model looks at what was said since the last pause every ~0.6 s and rests while you are
-  silent (a minute of dictation: ~4% CPU for the app, ~18% for the model); the text pasted is still
+  silent (a minute of dictation: ~4% of one core for the app, ~18% for the model, on an M3 Pro); the text pasted is still
   the transcription of the whole recording.
 - With the live words off (or a cloud engine), the pill shows the microphone level as bars, a wave, a line or
   strands on a dot matrix that jump and fan out on sudden sounds such as "d" or "t" (its scale
@@ -115,8 +115,9 @@ Language switches it for the app alone.
 
 ## Built for Apple Silicon
 
-Measured on an M-series Mac, macOS 26, with `scripts/profile.py`, `top`, `heap`, `leaks` and the
-app's own `--…-test` modes; memory is the footprint Activity Monitor shows. Details:
+Measured on a MacBook Pro with M3 Pro (11 cores: 5 performance, 6 efficiency; 18 GB), macOS 26, with `scripts/profile.py`, `top`, `heap`, `leaks` and the
+app's own `--…-test` modes; memory is the footprint Activity Monitor shows, and CPU is a share of one core, as there (100% = one
+core busy, so 4% is about 0.4% of the whole chip). Details:
 [DICTATION-PROFILING.md](DICTATION-PROFILING.md), [MACCY-BASELINE.md](MACCY-BASELINE.md) (Russian).
 
 | | Genius Typer | Replaced apps |
