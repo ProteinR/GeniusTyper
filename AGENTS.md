@@ -349,29 +349,31 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   two views, one picked at random per dictation — front (crop 854:467:0:13; slow 1.0–4.0 s, fast
   4.3–6.3 s) and side (crop 690:460:110:20; slow 6.7–8.9 s, fast 11.55–13.9 s). Each starts slow
   and switches to the fast loop after 3 s of speech; a pause over 1.5 s starts slow again.
-- **Words on the fly** (`LiveText.swift`, 0.25.0, asked 2026-12-11 "as in Telegram on the
-  iPhone"; Диктовка → Индикатор → "Показывать слова на лету", `liveText`, on by default): while
-  recording, `Dictation.previewLoop` sends everything recorded so far (`AudioRecorder.snapshot`)
-  to the local helper every ~0.6 s (then twice as long as the last preview took, so a long
-  dictation never keeps it busy), `EngineStore.preview` (local Ultra only: nothing with a cloud
-  engine), and a dark card (320 pt, the pill's colours, 12 pt corners) above the pill shows the
-  last two lines, older ones scroll up under a faded top; it stays during "Распознаю…". Words a
-  new preview keeps (`LiveWords.kept`: same word ignoring case, punctuation and ё) stay put,
-  their text updated; the rest fade out in 0.15 s. New words are written letter by letter, each letter born split into
-  colours that converge (**Призма по буквам**, chosen by the owner on 2026-12-11 from web mockups,
-  `docs/mockups/live-text-prism.html` № 4, kept with `live-text-refraction.html`; tried in the
-  app and dropped the same day: the whole-word prism, a prism wave and Telegram's blur; rejected
-  earlier: liquid glass on the card, an iOS-style magnifier lens, a letter-sized glass drop).
-  Letters come at ~22 a second, faster when the speech is ahead; each starts with red and blue
-  10 pt apart (a quarter of it vertically) and converges in 0.25 s. Every new word is blue for 1 s,
-  then white over 0.6 s; "Распознаю…" turns them white and shows letters still to come
-  (`settle`). A letter coming in is three `CATextLayer`s (its red, green and blue,
-  `compositingFilter` screen) moved apart and back by the render server; when a word's letters
-  are in, it becomes one layer again (`settleAll`). Nothing is redrawn by the app. Only a preview: the text pasted is the transcription of
-  the whole recording. The window shadow is off while the card is shown (it would keep one
-  frame's shape). The demo ("Показать") shows made-up words (`Indicator.demoText`). Preview
-  requests share the helper with the final one: the helper answers in order and `LineReader`
-  reads its lines on one serial queue, so an answer never goes to the wrong request.
+- **Words on the fly** (`LiveText.swift`, `LivePill.swift`, 0.25.0, asked 2026-12-11 "as in
+  Telegram on the iPhone"; Диктовка → Индикатор → "Показывать слова на лету", `liveText`, on by
+  default): while recording, `Dictation.previewLoop` sends everything recorded so far
+  (`AudioRecorder.snapshot`) to the local helper every ~0.6 s (then twice as long as the last
+  preview took), `EngineStore.preview` (local Ultra only, `previewsLocally`). Only a preview: the
+  text pasted is the transcription of the whole recording. Preview requests share the helper with
+  the final one: the helper answers in order and `LineReader` reads its lines on one serial queue.
+  **One pill** (`LivePillView`, 0.27.0, chosen by the owner from web mockups in `docs/mockups/`:
+  `live-text-dot.html` № 6, `live-text-wait.html` № 2, `live-text-erase.html`; a card above the
+  pill looked bad with it): a red dot that breathes with the voice (bigger, glowing), the words
+  beside it. Before the first word seven small bars run in a quick wave and follow the voice once
+  heard; the first word erases them right to left at the letters' rate, through the prism the
+  other way round, then is written. The pill grows with the letters up to 200 pt, then into a
+  second line (38 → 56 pt high); older lines scroll up under the top (`topCut`). "Распознаю…": the
+  dot grey, the words white; with no words yet the text "Распознаю…" in the bars' place. Its own
+  60 fps timer while shown, layers only, own shadow (the window's is off). With the words off or a
+  cloud engine the old pill with the chosen level style is shown (the style menu is greyed while
+  the words are on); messages are always the old pill.
+  Letters (**Призма по буквам**, chosen 2026-12-11 from `live-text-prism.html` № 4; tried in the app
+  and dropped: the whole-word prism, a prism wave and Telegram's blur; rejected earlier: liquid
+  glass, a magnifier lens, a letter-sized glass drop) come at ~22 a second, faster when the speech
+  is ahead; each starts with red and blue 10 pt apart and converges in 0.25 s (three
+  `CATextLayer`s, `compositingFilter` screen; a word becomes one layer when its letters are in).
+  New words are blue for 0.3 s, then white over 0.4 s (1 s + 0.6 s left nearly every word blue
+  while dictating on, 2026-12-11). The demo ("Показать") shows made-up words (`Indicator.demoText`).
 - **История** in the settings (`HistoryPage`) has two tabs (`Segments`, `historyKind`, asked
   2026-10-28, the clipboard added 2026-10-29): "Диктовки" and "Буфер обмена" (a snapshot of `ClipboardStore.items`, thumbnails for
   images; pasting and the preview stay in the ⇧⌘C window). Each tab is laid out the same: an "off"

@@ -3,6 +3,8 @@ import AppKit
 /// The small dark pill at the bottom centre of the screen (TypeWhisper's "Overlay", "Classic"
 /// theme): red dot and level bars while recording (no timer since 2026-10-27: the bars got its place); "Распознаю…" while transcribing; a
 /// short message otherwise; the chosen `Mascot` above it while recording and transcribing.
+/// With the words on the fly (and the local model to make them), recording and transcribing are
+/// `LivePillView` instead: the dot, the words in the pill.
 /// Plain AppKit drawing, no SwiftUI. The window exists only while shown:
 /// it is built on show and released on hide, and its timer runs only then.
 @MainActor
@@ -18,8 +20,8 @@ final class Indicator {
     private var panel: NSPanel?
     private var pill: PillView?
     private var mascot: MascotView?
-    /// The words as they are spoken, above the pill (`LiveTextView`), while recording and transcribing.
-    private var words: LiveTextView?
+    /// The pill with the words (`LivePillView`) while recording and transcribing, when they are on.
+    private var live: LivePillView?
     private var timer: Timer?
     private var hideWork: DispatchWorkItem?
     private var demoTimer: Timer?
@@ -41,12 +43,23 @@ final class Indicator {
             lastLevel = CACurrentMediaTime()
             speechSeconds = 0
         }
-        if case .recording = state, pill.state != state { removeWords() }
-        if case .transcribing = state { words?.settle() }
+        if case .recording = state, pill.state != state {
+            removeLive()
+            if Prefs.liveText && EngineStore.shared.previewsLocally {
+                let view = LivePillView()
+                panel?.contentView?.addSubview(view)
+                // It draws its own shadow: the window's would keep one frame's shape.
+                panel?.hasShadow = false
+                live = view
+            }
+        }
+        if case .transcribing = state { live?.transcribe() }
         pill.state = state
-        if case .recording = state { pill.bars.reset(style: LevelStyle.current) }
+        pill.isHidden = live != nil
+        if case .recording = state, live == nil { pill.bars.reset(style: LevelStyle.current) }
         if case .message = state {
-            removeWords()
+            removeLive()
+            pill.isHidden = false
             removeMascot()
         } else if mascot == nil, let view = MascotView(Mascot.current) {
             panel?.contentView?.addSubview(view)
@@ -74,51 +87,30 @@ final class Indicator {
         // Speech by the floor, not by what the bars show: a scale whose peak is far above the voice
         // shows nothing, and it must still be kept once it has come down.
         if scale.isSpeech(level) { speechSeconds += elapsed }
-        pill.bars.push(level, scale: scale)
+        if let live { live.push(loudness) } else { pill.bars.push(level, scale: scale) }
         mascot?.heard(loud: loudness > 0.8)
     }
 
     /// The finer detail (four parts a level, with hiss), for the "Нити" style.
     func detail(_ parts: [AudioRecorder.LevelDetail]) {
-        guard let pill, case .recording = pill.state else { return }
+        guard let pill, case .recording = pill.state, live == nil else { return }
         pill.bars.push(parts, scale: scale)
     }
 
-    /// What was said so far (`Dictation`'s preview), shown above the pill.
+    /// What was said so far (`Dictation`'s preview), shown in the pill.
     func liveText(_ text: String) {
-        guard let pill, let panel else { return }
+        guard let pill, let live else { return }
         switch pill.state {
         case .recording, .transcribing: break
         case .message: return
         }
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Nothing heard (yet, or a preview took everything back): no empty card.
-        guard !text.isEmpty else {
-            if words != nil {
-                removeWords()
-                place()
-            }
-            return
-        }
-        var created = false
-        if words == nil {
-            let view = LiveTextView(frame: NSRect(x: 0, y: 0, width: LiveTextView.width, height: 32))
-            panel.contentView?.addSubview(view)
-            // The window's shadow would be taken from one frame of the words and stay.
-            panel.hasShadow = false
-            words = view
-            created = true
-        }
-        guard let words else { return }
-        words.update(text)
-        // A new card must be placed above the pill (it starts at the window's corner, over the
-        // level, and the window must grow to hold it: 2026-12-11 it sat empty over the strands).
-        if created || words.frame.height != words.height { place() }
+        live.update(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    private func removeWords() {
-        words?.removeFromSuperview()
-        words = nil
+    private func removeLive() {
+        live?.stop()
+        live?.removeFromSuperview()
+        live = nil
         panel?.hasShadow = mascot == nil
     }
 
@@ -180,7 +172,7 @@ final class Indicator {
         endRecording()
         timer?.invalidate()
         timer = nil
-        removeWords()
+        removeLive()
         removeMascot()
         pill?.bars.stopAnimating()
         panel?.orderOut(nil)
@@ -210,25 +202,20 @@ final class Indicator {
     private func removeMascot() {
         mascot?.removeFromSuperview()
         mascot = nil
-        panel?.hasShadow = words == nil
+        panel?.hasShadow = live == nil
     }
 
     /// Bottom centre of the screen with the pointer, above the Dock; the mascot above the pill.
     private func place() {
         guard let panel, let pill else { return }
-        let pillSize = pill.fittingSize
+        let pillSize = live?.frame.size ?? pill.fittingSize
         var size = pillSize
-        if let words {
-            size.width = max(size.width, LiveTextView.width)
-            words.frame = NSRect(x: 0, y: size.height + 6, width: LiveTextView.width, height: words.height)
-            size.height += 6 + words.height
-        }
         if let mascot {
             size.width = max(size.width, mascot.frame.width)
             mascot.setFrameOrigin(NSPoint(x: 0, y: size.height + 2 - MascotView.shadowPad))
             size.height += mascot.frame.height + 2 - MascotView.shadowPad
         }
-        words?.setFrameOrigin(NSPoint(x: ((size.width - LiveTextView.width) / 2).rounded(), y: words?.frame.minY ?? 0))
+        live?.setFrameOrigin(NSPoint(x: ((size.width - pillSize.width) / 2).rounded(), y: 0))
         if let mascot { mascot.setFrameOrigin(NSPoint(x: ((size.width - mascot.frame.width) / 2).rounded(), y: mascot.frame.minY)) }
         pill.frame = NSRect(x: ((size.width - pillSize.width) / 2).rounded(), y: 0, width: pillSize.width, height: pillSize.height)
         pill.placeBars()
@@ -250,7 +237,7 @@ final class Indicator {
         }
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, let pill = self.pill else { return }
+                guard let self, let pill = self.pill, self.live == nil else { return }
                 pill.tick += 1
                 let width = pill.frame.width
                 if pill.fittingSize.width != width { self.place() }

@@ -93,8 +93,8 @@ Catalog (`GeniusTyper/Localizable.xcstrings`), so an English translation can be 
 - **Cloud, optional**: Groq, OpenAI, OpenRouter or any OpenAI-compatible `/audio/transcriptions`
   service with your own key (stored in the Keychain). The models come from the provider's own list;
   if the service fails, the local model takes over.
-- Words appear above the pill as you speak, new ones written letter by letter, each letter born split into colours that converge, as
-  through a prism
+- Words appear above the pill as you speak, written right in the pill letter by letter, each letter born split into colours that
+  converge, as through a prism
   (the local model transcribes what was said so far every ~0.6 s; the text pasted is still the
   transcription of the whole recording).
 - A small pill at the bottom of the screen with the microphone level as bars, a wave, a line or

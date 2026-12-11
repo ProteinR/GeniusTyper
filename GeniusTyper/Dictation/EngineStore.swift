@@ -206,8 +206,11 @@ final class EngineStore: ObservableObject {
     /// The text of a recording still going on, for the words above the pill: the local model
     /// only (a cloud service asked every half second would cost money and be slow), so nothing
     /// while a cloud engine is chosen. Nil on any failure: the preview just waits for the next.
+    /// The words on the fly come from the local model only.
+    var previewsLocally: Bool { activeCloud == nil && ParakeetEngine.isDownloaded(.parakeetUltra) }
+
     func preview(_ samples: [Float]) async -> String? {
-        guard activeCloud == nil, ParakeetEngine.isDownloaded(.parakeetUltra) else { return nil }
+        guard previewsLocally else { return nil }
         prepare()
         do {
             try await loadTask?.value

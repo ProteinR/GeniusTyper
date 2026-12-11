@@ -93,11 +93,13 @@ struct DictationPage: View {
         return parts.joined(separator: " · ")
     }
 
+    /// The pill with the words (`LivePillView`) replaces the level styles.
+    private var wordsInPill: Bool { liveText && !store.usesCloud }
+
     private var indicatorSummary: String {
         let style = (LevelStyle(rawValue: levelStyle) ?? .bars).title
         let animation = Mascot(rawValue: mascot) ?? .none
-        var parts = [style]
-        if liveText { parts.append(String(localized: "текст на лету")) }
+        var parts = [wordsInPill ? String(localized: "Слова на лету") : style]
         if animation != .none { parts.append(animation.title) }
         return parts.joined(separator: " · ")
     }
@@ -148,6 +150,15 @@ struct DictationPage: View {
         case .indicator:
             Form {
                 Section {
+                    Toggle(isOn: $liveText) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Показывать слова на лету")
+                            Text(store.usesCloud
+                                 ? "Только с моделью на этом Mac: с облачным сервисом слов не будет"
+                                 : "Слова пишутся прямо в индикаторе, пока вы говорите; вставится точный текст всей записи")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                     LabeledContent {
                         HStack(spacing: 6) {
                             Menu {
@@ -162,8 +173,10 @@ struct DictationPage: View {
                         }
                     } label: {
                         Text("Индикатор")
-                        Text("Как индикатор показывает громкость голоса").font(.caption).foregroundStyle(.secondary)
+                        Text(wordsInPill ? "Когда слова на лету выключены: как индикатор показывает громкость голоса"
+                                         : "Как индикатор показывает громкость голоса").font(.caption).foregroundStyle(.secondary)
                     }
+                    .active(!wordsInPill)
                     LabeledContent {
                         HStack(spacing: 6) {
                             Menu {
@@ -179,15 +192,6 @@ struct DictationPage: View {
                     } label: {
                         Text("Анимация")
                         Text("Персонаж над индикатором печатает, пока вы говорите").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Toggle(isOn: $liveText) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Показывать слова на лету")
-                            Text(store.usesCloud
-                                 ? "Только с моделью на этом Mac: с облачным сервисом слов не будет"
-                                 : "Над индикатором появляются слова, пока вы говорите; вставится точный текст всей записи")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
                     }
                 }
             }

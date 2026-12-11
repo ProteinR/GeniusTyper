@@ -2,7 +2,7 @@ import AppKit
 
 /// Words of the dictation as they are spoken (asked 2026-12-11, "as in Telegram on the iPhone"):
 /// while recording, the local model transcribes what was said so far every ~0.6 s
-/// (`Dictation.previewLoop`), and a card above the pill shows the last two lines. New words are
+/// (`Dictation.previewLoop`), and the pill (`LivePillView`) shows the last two lines. New words are
 /// written letter by letter, each letter born split into red, green and blue that converge, as
 /// through a prism (chosen 2026-12-11 from web mockups, `docs/mockups/live-text-prism.html`, № 4;
 /// the whole-word prism, a prism wave and Telegram's blur were tried in the app and dropped). Only a
@@ -30,23 +30,24 @@ enum LiveWords {
     }
 }
 
-/// The card with the words. Core Animation only, nothing redrawn while it moves: a settled word is
+/// The words inside the pill (no background of its own: `LivePillView` draws the pill). Its frame
+/// is the text area; the lines hang from its top. Core Animation only, nothing redrawn while it moves: a settled word is
 /// one `CATextLayer`; a letter coming in is three, its red, green and blue, laid over each other
 /// with the screen blend (together they make its colour) and moved apart and back. When a word's
 /// letters are all in, they become one layer again, so a long dictation keeps one layer a word.
 final class LiveTextView: NSView {
-    static let width: CGFloat = 320
     static let maxLines = 2
-    private static let lineHeight: CGFloat = 18
-    private static let paddingX: CGFloat = 14
-    private static let paddingY: CGFloat = 7
+    static let lineHeight: CGFloat = 18
+    /// From the pill's top to the first line; a line scrolled up fades out in it.
+    static let paddingY: CGFloat = 10
     private static let font = NSFont.systemFont(ofSize: 13, weight: .medium)
     private static let white = NSColor(white: 0.95, alpha: 1)
     /// A word the model may still change: Telegram's blue, lighter for the dark card.
     private static let blue = NSColor(red: 0.42, green: 0.69, blue: 1, alpha: 1)
-    /// A word stays blue this long after it came in, then turns white (`fade`).
-    private static let hold: CFTimeInterval = 1.0
-    private static let fade: CFTimeInterval = 0.6
+    /// A word stays blue this long after it came in, then turns white (`fade`). It was 1 s and
+    /// 0.6 s: while dictating on, nearly every word in the narrow pill was blue (2026-12-11).
+    private static let hold: CFTimeInterval = 0.3
+    private static let fade: CFTimeInterval = 0.4
     /// How far apart a letter's colours start (points; the vertical shift is a quarter of it), and
     /// how long they take to converge: ~2–3 letters behind the writing edge.
     private static let letterOffset: CGFloat = 10
@@ -63,6 +64,14 @@ final class LiveTextView: NSView {
         /// Still three layers per letter until then.
         var settlesAt: CFTimeInterval
         var isSettled = false
+        /// Where it is set (top-left in `content`) and on which line.
+        var origin = CGPoint.zero
+        var line = 0
+        /// When its letters appear: the first at `letterStart`, then one every `letterInterval`;
+        /// `letterXs` are where they start.
+        var letterStart: CFTimeInterval = 0
+        var letterInterval: Double = 0
+        var letterXs: [CGFloat] = []
     }
 
     private var words: [Word] = []
@@ -70,30 +79,31 @@ final class LiveTextView: NSView {
     private let content = CALayer()
     private let topFade = CAGradientLayer()
     private var lines = 1
+    /// How far the lines are scrolled up (only the last `maxLines` are shown).
+    private var scroll: CGFloat = 0
+    /// The text is cut this far below the pill's top: a line scrolled up goes under it, not into
+    /// the pill's top padding.
+    private static let topCut = paddingY - 2
     private var scale: CGFloat = 2
     /// When the next letter may appear.
     private var writingEdge: CFTimeInterval = 0
     private var settleWork: DispatchWorkItem?
 
+    /// Where the lines wrap.
+    let lineWidth: CGFloat
+
     var isEmpty: Bool { words.isEmpty }
 
-    /// The card's height for the lines shown.
-    var height: CGFloat { 2 * Self.paddingY + CGFloat(min(lines, Self.maxLines)) * Self.lineHeight }
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
+    init(lineWidth: CGFloat) {
+        self.lineWidth = lineWidth
+        super.init(frame: NSRect(x: 0, y: 0, width: lineWidth, height: 38))
         wantsLayer = true
         // The prism's screen blend is a Core Image compositing filter.
         layerUsesCoreImageFilters = true
-        layer?.backgroundColor = NSColor(white: 0.09, alpha: 0.96).cgColor
-        layer?.cornerRadius = 12
-        layer?.cornerCurve = .continuous
-        layer?.borderWidth = 1
-        layer?.borderColor = NSColor(white: 1, alpha: 0.12).cgColor
         clip.masksToBounds = true
         clip.isGeometryFlipped = true
         clip.addSublayer(content)
-        topFade.colors = [NSColor.clear.cgColor, NSColor.black.cgColor, NSColor.black.cgColor]
+        topFade.colors = [NSColor.black.cgColor, NSColor.black.cgColor, NSColor.clear.cgColor]
         clip.mask = topFade
         layer?.addSublayer(clip)
     }
@@ -109,9 +119,12 @@ final class LiveTextView: NSView {
         super.setFrameSize(newSize)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        clip.frame = bounds.insetBy(dx: Self.paddingX - 2, dy: 0)
+        // A little wider than the text, so the colours of a letter at an end are not cut.
+        clip.frame = CGRect(x: -6, y: 0, width: bounds.width + 12, height: max(0, bounds.height - Self.topCut))
+        content.frame.origin = CGPoint(x: 6, y: -scroll - Self.topCut)
         topFade.frame = clip.bounds
-        topFade.locations = [0, NSNumber(value: Double(Self.paddingY / max(1, clip.bounds.height))), 1]
+        // The mask is not flipped with the clip: location 1 is its top. The top 4 pt fade.
+        topFade.locations = [0, NSNumber(value: Double(1 - 4 / max(1, clip.bounds.height))), 1]
         CATransaction.commit()
     }
 
@@ -142,7 +155,9 @@ final class LiveTextView: NSView {
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.2)
         for (index, word) in words.enumerated() {
-            let frame = CGRect(origin: positions[index], size: word.size)
+            words[index].origin = positions[index].point
+            words[index].line = positions[index].line
+            let frame = CGRect(origin: positions[index].point, size: word.size)
             if index < firstNew {
                 word.layer.frame = frame
             } else {
@@ -153,8 +168,8 @@ final class LiveTextView: NSView {
             }
         }
         // Only the last lines are shown: the rest scroll up, under the faded top.
-        let scroll = CGFloat(max(0, lines - Self.maxLines)) * Self.lineHeight
-        content.frame = CGRect(x: 0, y: -scroll, width: clip.bounds.width, height: CGFloat(lines) * Self.lineHeight + 2 * Self.paddingY)
+        scroll = CGFloat(max(0, lines - Self.maxLines)) * Self.lineHeight
+        content.frame = CGRect(x: 6, y: -scroll - Self.topCut, width: lineWidth, height: CGFloat(lines) * Self.lineHeight + 2 * Self.paddingY)
         CATransaction.commit()
 
         // The speech may run ahead of the writing: it catches up faster then.
@@ -169,6 +184,24 @@ final class LiveTextView: NSView {
         }
         CATransaction.commit()
         scheduleSettle()
+    }
+
+    /// The first letters wait until then (the pill's bars are erased first).
+    func delayWriting(until time: CFTimeInterval) {
+        writingEdge = max(writingEdge, time)
+    }
+
+    /// How far the letters shown at `now` reach on the last line with any (points, from the text
+    /// area's left), and how many lines they take: the pill grows with them.
+    func shown(at now: CFTimeInterval) -> (width: CGFloat, lines: Int) {
+        var width: CGFloat = 0, line = -1
+        for word in words where word.letterStart <= now {
+            let count = word.letterInterval > 0 ? min(word.letterXs.count, Int((now - word.letterStart) / word.letterInterval) + 1) : word.letterXs.count
+            let right = word.origin.x + (count >= word.letterXs.count ? word.size.width : word.letterXs[count])
+            if word.line > line { line = word.line; width = 0 }
+            if word.line == line { width = max(width, right) }
+        }
+        return (width, line + 1)
     }
 
     /// The recording is over: no word changes any more, the blue ones turn white now and the
@@ -187,19 +220,18 @@ final class LiveTextView: NSView {
 
     // MARK: - Layout
 
-    /// Where each word goes (top-left, in `content`, flipped), wrapping at the card's width; sets
-    /// `lines`.
-    private func layoutWords() -> [CGPoint] {
+    /// Where each word goes (top-left, in `content`, flipped) and on which line, wrapping at
+    /// `lineWidth`; sets `lines`.
+    private func layoutWords() -> [(point: CGPoint, line: Int)] {
         let space = Self.size(of: " ").width
-        let width = Self.width - 2 * Self.paddingX
-        var x: CGFloat = 2, line = 0
-        var positions: [CGPoint] = []
+        var x: CGFloat = 0, line = 0
+        var positions: [(point: CGPoint, line: Int)] = []
         for word in words {
-            if x > 2, x + word.size.width > width + 2 {
+            if x > 0, x + word.size.width > lineWidth {
                 line += 1
-                x = 2
+                x = 0
             }
-            positions.append(CGPoint(x: x, y: Self.paddingY + CGFloat(line) * Self.lineHeight))
+            positions.append((CGPoint(x: x, y: Self.paddingY + CGFloat(line) * Self.lineHeight), line))
             x += word.size.width + space
         }
         lines = line + 1
@@ -269,8 +301,12 @@ final class LiveTextView: NSView {
     private func appearLetters(_ index: Int, from start: CFTimeInterval, interval: Double) {
         let word = words[index]
         words[index].shown = start
+        let letters = Self.letters(word.text)
+        words[index].letterStart = start
+        words[index].letterInterval = interval
+        words[index].letterXs = letters.map(\.0)
         var time = start
-        for (x, letter) in Self.letters(word.text) {
+        for (x, letter) in letters {
             let holder = CALayer()
             holder.frame = word.layer.bounds
             prism(letter, in: holder, at: CGPoint(x: x, y: 0), shown: start, offset: Self.letterOffset,
@@ -307,6 +343,9 @@ final class LiveTextView: NSView {
         word.layer.addSublayer(glyphs)
         words[index].settlesAt = now
         words[index].isSettled = true
+        // All of it shows now (its letters may have been still to come).
+        words[index].letterStart = min(words[index].letterStart, now)
+        words[index].letterInterval = 0
     }
 
     /// Words become one layer each once their letters are all in.

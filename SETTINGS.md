@@ -57,7 +57,7 @@ defaults write com.dmemruk.GeniusTyper autoOffApps -array-add com.sublimetext.4
 | `models.<engine>` | array | — | The provider's speech models as its `/models` last listed them (filled after a key is saved). |
 | `unloadAfterMinutes` | int | `5` | The local model leaves memory after this many idle minutes; `0` = never. |
 | `dictationYo` | bool | `true` | ё in dictated text. |
-| `liveText` | bool | `true` | Words shown above the pill as they are spoken, from the local model (none with a cloud engine). |
+| `liveText` | bool | `true` | Words written in the pill as they are spoken, from the local model (none with a cloud engine); off = the pill with the chosen `levelStyle`. |
 | `dictationSounds` | bool | `true` | Start and done sounds. |
 | `escCancels` | bool | `true` | Esc cancels a recording. |
 | `dictationKeepDays` | int | `0` | Dictations are kept in the history this many days (30 / 90 / 365; 0 = forever). Older ones are deleted after each dictation, with their statistics. |
