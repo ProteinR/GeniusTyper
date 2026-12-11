@@ -544,18 +544,22 @@ final class StrandsMotionTests: XCTestCase {
 }
 
 final class LiveWordsTests: XCTestCase {
-    func testKeptWordsIgnorePunctuationCaseAndYo() {
+    func testMatchIgnoresPunctuationCaseAndYo() {
         let old = LiveWords.split("привет это проверка ещё")
         let new = LiveWords.split("Привет, это проверка еще раз.")
-        XCTAssertEqual(LiveWords.kept(old, new), 4)
+        XCTAssertEqual(LiveWords.match(old, new), [0, 1, 2, 3, nil])
     }
 
-    func testChangedWordEndsWhatIsKept() {
-        let old = LiveWords.split("слова появ")
-        let new = LiveWords.split("слова появляются прямо")
-        XCTAssertEqual(LiveWords.kept(old, new), 1)
-        XCTAssertEqual(LiveWords.kept([], new), 0)
-        XCTAssertEqual(LiveWords.kept(new, []), 0)
+    func testChangedWordAloneIsRewritten() {
+        // The model changed a word in the middle: the words after it stay.
+        let old = LiveWords.split("это проверка живого текста")
+        let new = LiveWords.split("это проверку живого текста сейчас")
+        XCTAssertEqual(LiveWords.match(old, new), [0, nil, 2, 3, nil])
+        // A word taken back, one added before the others.
+        XCTAssertEqual(LiveWords.match(LiveWords.split("слова появ"), LiveWords.split("слова появляются прямо")), [0, nil, nil])
+        XCTAssertEqual(LiveWords.match(LiveWords.split("а б в"), LiveWords.split("я а б в")), [nil, 0, 1, 2])
+        XCTAssertEqual(LiveWords.match([], LiveWords.split("два слова")), [nil, nil])
+        XCTAssertEqual(LiveWords.match(LiveWords.split("два слова"), []), [])
     }
 
     func testSplitDropsExtraSpaces() {

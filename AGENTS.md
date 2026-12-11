@@ -356,6 +356,10 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   preview took), `EngineStore.preview` (local Ultra only, `previewsLocally`). Only a preview: the
   text pasted is the transcription of the whole recording. Preview requests share the helper with
   the final one: the helper answers in order and `LineReader` reads its lines on one serial queue.
+  A new preview is matched to the shown words by the longest run they share (`LiveWords.match`,
+  ignoring case, punctuation and ё): a word the model changed is rewritten alone, the rest stay;
+  the letters wait only for words still there. (Comparing only the start redrew the whole rest
+  and left gaps where taken-back words had kept their time, 2026-12-11.)
   **One pill** (`LivePillView`, 0.27.0, chosen by the owner from web mockups in `docs/mockups/`:
   `live-text-dot.html` № 6, `live-text-wait.html` № 2, `live-text-erase.html`; a card above the
   pill looked bad with it): a red dot that breathes with the voice (bigger, glowing), the words

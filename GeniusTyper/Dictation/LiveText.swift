@@ -22,11 +22,33 @@ enum LiveWords {
             .map(String.init).joined()
     }
 
-    /// How many words at the start of `old` the new transcript keeps; the rest are new.
-    static func kept(_ old: [String], _ new: [String]) -> Int {
-        var count = 0
-        while count < old.count, count < new.count, key(old[count]) == key(new[count]) { count += 1 }
-        return count
+    /// For each word of `new`, the word of `old` it keeps (nil: a new word). The longest run of
+    /// words both have in the same order: a word the model changed in the middle is rewritten
+    /// alone, the words after it stay (comparing only the start redrew the whole rest, 2026-12-11).
+    static func match(_ old: [String], _ new: [String]) -> [Int?] {
+        let a = old.map(key), b = new.map(key)
+        guard !a.isEmpty, !b.isEmpty else { return Array(repeating: nil, count: b.count) }
+        // lengths[i][j]: the longest common run of a[i...] and b[j...].
+        var lengths = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in stride(from: a.count - 1, through: 0, by: -1) {
+            for j in stride(from: b.count - 1, through: 0, by: -1) {
+                lengths[i][j] = a[i] == b[j] ? lengths[i + 1][j + 1] + 1 : max(lengths[i + 1][j], lengths[i][j + 1])
+            }
+        }
+        var result = [Int?](repeating: nil, count: b.count)
+        var i = 0, j = 0
+        while i < a.count, j < b.count {
+            if a[i] == b[j] {
+                result[j] = i
+                i += 1
+                j += 1
+            } else if lengths[i + 1][j] >= lengths[i][j + 1] {
+                i += 1
+            } else {
+                j += 1
+            }
+        }
+        return result
     }
 }
 
@@ -87,6 +109,8 @@ final class LiveTextView: NSView {
     private var scale: CGFloat = 2
     /// When the next letter may appear.
     private var writingEdge: CFTimeInterval = 0
+    /// Nothing is written before then (`delayWriting`).
+    private var holdUntil: CFTimeInterval = 0
     private var settleWork: DispatchWorkItem?
 
     /// Where the lines wrap.
@@ -132,22 +156,29 @@ final class LiveTextView: NSView {
     /// only a comma or a capital changed), the rest go, the new ones are written letter by letter.
     func update(_ text: String) {
         let new = LiveWords.split(text)
-        let kept = LiveWords.kept(words.map(\.text), new)
+        let matches = LiveWords.match(words.map(\.text), new)
         let now = CACurrentMediaTime()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for word in words[kept...] { disappear(word.layer) }
-        words.removeSubrange(kept...)
-        for index in words.indices where words[index].text != new[index] {
-            words[index].text = new[index]
-            words[index].size = Self.size(of: new[index])
-            // Its letters are redrawn as one settled layer with the new text.
-            settle(index, now: now)
-        }
-        let firstNew = words.count
-        for text in new[kept...] {
-            words.append(Word(text: text, layer: CALayer(), size: Self.size(of: text), shown: now, settlesAt: now))
-            content.addSublayer(words[words.count - 1].layer)
+        let reused = Set(matches.compactMap { $0 })
+        for (index, word) in words.enumerated() where !reused.contains(index) { disappear(word.layer) }
+        let old = words
+        words = []
+        var fresh: [Int] = []
+        for (index, text) in new.enumerated() {
+            if let from = matches[index] {
+                words.append(old[from])
+                if old[from].text != text {
+                    words[index].text = text
+                    words[index].size = Self.size(of: text)
+                    // Only a comma or a capital changed: redrawn as one settled layer.
+                    settle(index, now: now)
+                }
+            } else {
+                words.append(Word(text: text, layer: CALayer(), size: Self.size(of: text), shown: now, settlesAt: now))
+                content.addSublayer(words[index].layer)
+                fresh.append(index)
+            }
         }
         CATransaction.commit()
 
@@ -158,7 +189,7 @@ final class LiveTextView: NSView {
             words[index].origin = positions[index].point
             words[index].line = positions[index].line
             let frame = CGRect(origin: positions[index].point, size: word.size)
-            if index < firstNew {
+            if !fresh.contains(index) {
                 word.layer.frame = frame
             } else {
                 CATransaction.begin()
@@ -173,12 +204,15 @@ final class LiveTextView: NSView {
         CATransaction.commit()
 
         // The speech may run ahead of the writing: it catches up faster then.
-        let pending = new[kept...].reduce(0) { $0 + $1.count + 1 }
+        let pending = fresh.reduce(0) { $0 + words[$1].text.count + 1 }
         let interval = 1 / min(60, Self.letterRate + 1.5 * Double(pending))
-        if writingEdge < now { writingEdge = now }
+        // The letters wait only for those of the words still there: time kept for words the model
+        // took back left an empty place before the new ones (2026-12-11).
+        let busy = words.map { $0.letterInterval > 0 ? $0.letterStart + Double($0.letterXs.count + 1) * $0.letterInterval : 0 }.max() ?? 0
+        writingEdge = max(now, min(writingEdge, busy), holdUntil)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for index in firstNew..<words.count {
+        for index in fresh {
             appearLetters(index, from: writingEdge, interval: interval)
             writingEdge += Double(words[index].text.count + 1) * interval
         }
@@ -188,6 +222,7 @@ final class LiveTextView: NSView {
 
     /// The first letters wait until then (the pill's bars are erased first).
     func delayWriting(until time: CFTimeInterval) {
+        holdUntil = time
         writingEdge = max(writingEdge, time)
     }
 
