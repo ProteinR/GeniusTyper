@@ -74,7 +74,8 @@ final class HybridPressTests: XCTestCase {
 
 final class ShortcutTests: XCTestCase {
     func testTitles() {
-        XCTAssertEqual(Shortcut.rightOption.title, "Правый ⌥")
+        // In the language the tests run in (English on CI, Russian here).
+        XCTAssertEqual(Shortcut.rightOption.title, String(localized: "Правый ⌥"))
         XCTAssertTrue(Shortcut.rightOption.isModifierOnly)
         let combo = Shortcut(keyCode: UInt16(kVK_ANSI_D), modifiers: NSEvent.ModifierFlags([.control, .option]).rawValue)
         XCTAssertEqual(combo.title, "⌃⌥D")

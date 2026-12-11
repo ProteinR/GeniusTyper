@@ -573,7 +573,7 @@ final class ClipboardTests: XCTestCase {
 
     func testTitles() {
         XCTAssertEqual(item("  first\nsecond  ").title, "first ⏎ second")
-        XCTAssertEqual(item("/a/b.txt\n/c/d.png", kind: .files).title, "b.txt и ещё 1")
+        XCTAssertEqual(item("/a/b.txt\n/c/d.png", kind: .files).title, String(localized: "\("b.txt") и ещё \(1)"))
     }
 }
 
