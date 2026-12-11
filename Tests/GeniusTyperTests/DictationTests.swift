@@ -572,3 +572,43 @@ final class LiveWordsTests: XCTestCase {
         XCTAssertGreaterThan(LiveWords.split(Indicator.demoText(10)).count, 10)
     }
 }
+
+final class PreviewWindowTests: XCTestCase {
+    private let rate = PreviewWindow.rate
+
+    /// Speech at 0.3 with pauses (0.0) at the given seconds, `seconds` long.
+    private func levels(_ seconds: Double, pausesAt pauses: [Double]) -> [Float] {
+        (0..<Int(seconds * rate)).map { i in
+            let t = Double(i) / rate
+            return pauses.contains { abs($0 - t) < 0.2 } ? 0 : 0.3
+        }
+    }
+
+    func testShortTailIsNotCut() {
+        let l = levels(5.5, pausesAt: [4])
+        XCTAssertNil(PreviewWindow.cut(l, from: 0, background: 0))
+    }
+
+    func testLongTailIsCutAtTheLatestPause() {
+        let l = levels(12, pausesAt: [5, 8])
+        let cut = PreviewWindow.cut(l, from: 0, background: 0)
+        XCTAssertNotNil(cut)
+        XCTAssertEqual(Double(cut!) / rate, 8, accuracy: 0.25)
+        XCTAssertEqual(l[cut!], 0)
+    }
+
+    func testNoPauseIsCutOnlyPastTheHardLimit() {
+        XCTAssertNil(PreviewWindow.cut(levels(15, pausesAt: []), from: 0, background: 0))
+        XCTAssertNotNil(PreviewWindow.cut(levels(21, pausesAt: []), from: 0, background: 0))
+    }
+
+    func testPauseTooNearTheStartOrEndIsNotUsed() {
+        XCTAssertNil(PreviewWindow.cut(levels(12, pausesAt: [2, 11.5]), from: 0, background: 0))
+    }
+
+    func testSilenceHasNoSpeech() {
+        let quiet: [Float] = [0.05, 0.08, 0.06, 0.07]
+        XCTAssertFalse(PreviewWindow.hasSpeech(quiet[...], background: 0.05))
+        XCTAssertTrue(PreviewWindow.hasSpeech(([0.05, 0.3] as [Float])[...], background: 0.05))
+    }
+}

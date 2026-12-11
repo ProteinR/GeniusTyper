@@ -50,9 +50,13 @@ final class AudioRecorder {
         startWatchdog()
     }
 
-    /// Everything recorded so far, while recording goes on (for the live preview).
-    func snapshot() -> [Float] {
-        lock.withLock { samples }
+    /// How many samples were recorded so far.
+    var count: Int { lock.withLock { samples.count } }
+
+    /// A part of what was recorded so far, while recording goes on (for the live preview). A
+    /// copy of that part only: handing out the whole array made the next append copy all of it.
+    func samples(_ range: Range<Int>) -> [Float] {
+        lock.withLock { Array(samples[range.clamped(to: 0..<samples.count)]) }
     }
 
     /// Stops and returns everything recorded.

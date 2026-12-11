@@ -360,6 +360,13 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   ignoring case, punctuation and ё): a word the model changed is rewritten alone, the rest stay;
   the letters wait only for words still there. (Comparing only the start redrew the whole rest
   and left gaps where taken-back words had kept their time, 2026-12-11.)
+  **Cost** (2026-12-11, `DICTATION-PROFILING.md`, `--live-text-test <audio>`): a preview costs
+  ~10 ms of CPU per second of audio, so the model sees only the tail since the latest pause
+  (`PreviewWindow`, `LivePreviewer`: cut past 6 s, the speech before it transcribed once and kept
+  as text) and nothing while no new speech came: a minute of dictation 18 % of a core instead of
+  57 %. Only the parts of the recording needed are copied (`AudioRecorder.samples(_:)`: the whole
+  array kept ~90 MB of freed large blocks). The blue → white is by opacity, never by a text
+  layer's `foregroundColor` (redrawn in the app every frame: 15 % of a core, now ~3.5 %).
   **One pill** (`LivePillView`, 0.27.0, chosen by the owner from web mockups in `docs/mockups/`:
   `live-text-dot.html` № 6, `live-text-wait.html` № 2, `live-text-erase.html`; a card above the
   pill looked bad with it): a red dot that breathes with the voice (bigger, glowing), the words
@@ -428,6 +435,9 @@ Dictation checks: - `scripts/test.sh` also runs these unit tests (hybrid key, sh
   synthesized speech).
 - `--transcribe-file <audio>`: transcribes a file with the current engine twice, logs text, time,
   footprint of the app and the helper (`say -v Milena -o ru.aiff "…"` for Russian speech).
+- `--live-text-test <audio>`: the audio played as a live dictation (old pill, new pill, words
+  without the model, the model on the whole recording, the real previews), app and helper CPU and
+  footprint for each; `-liveTextTestSeconds`, `-liveTextTestRounds`, `-liveTextTestMode <prefix>`.
 - `--indicator-test`: the pill in each level style, then with each animation, 12 s each (speech at
   the owner's levels, then quiet), two rounds; logs the app's CPU and footprint for each.
 - `--dictation-stress-test`: three rounds of every settings page plus load/transcribe/unload of the model,

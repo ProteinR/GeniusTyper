@@ -179,9 +179,11 @@ final class LivePillView: NSView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let frame = CGRect(x: ((bounds.width - width) / 2).rounded(), y: Self.margin, width: width.rounded(), height: height.rounded())
-        body.frame = frame
-        body.cornerRadius = min(frame.height, Self.oneLine) / 2
-        body.shadowPath = CGPath(roundedRect: body.bounds, cornerWidth: body.cornerRadius, cornerHeight: body.cornerRadius, transform: nil)
+        if body.frame != frame {
+            body.frame = frame
+            body.cornerRadius = min(frame.height, Self.oneLine) / 2
+            body.shadowPath = CGPath(roundedRect: body.bounds, cornerWidth: body.cornerRadius, cornerHeight: body.cornerRadius, transform: nil)
+        }
         let midY = frame.height / 2
         // The dot breathes: bigger and glowing with the voice.
         dot.position = CGPoint(x: Self.padLeft + Self.dotBox / 2, y: midY)

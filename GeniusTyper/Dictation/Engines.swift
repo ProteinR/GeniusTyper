@@ -116,6 +116,19 @@ actor ParakeetEngine {
         return result == 0 ? Double(info.ri_phys_footprint) / 1_048_576 : nil
     }
 
+    /// CPU time the helper has used so far, seconds (for `--live-text-test`), nil when not running.
+    var helperCPUSeconds: Double? {
+        guard let process, process.isRunning else { return nil }
+        var info = rusage_info_v4()
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(process.processIdentifier, RUSAGE_INFO_V4, $0) }
+        }
+        guard result == 0 else { return nil }
+        var base = mach_timebase_info_data_t()
+        mach_timebase_info(&base)
+        return Double(info.ri_user_time + info.ri_system_time) * Double(base.numer) / Double(base.denom) / 1e9
+    }
+
     /// Downloads the model (~630 MB) from Hugging Face into FluidAudio's folder.
     static func download(_ model: EngineID, progress: @escaping @Sendable (Double) -> Void) async throws {
         let (process, _, reader) = try launch("download", model)

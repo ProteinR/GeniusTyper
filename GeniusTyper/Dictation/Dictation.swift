@@ -114,13 +114,13 @@ final class Dictation: ObservableObject {
         Log.info("Recording into \(targetApp?.localizedName ?? "?")", "dictation")
     }
 
-    /// The words as they are spoken: what was recorded so far goes to the local model every
-    /// ~0.6 s and its text is shown above the pill (`LiveTextView`). Ultra takes ~50 ms for a 10 s
-    /// phrase; as the recording grows, the next preview waits twice as long as the last took, so
-    /// a long dictation never keeps the model busy.
+    /// The words as they are spoken: every ~0.6 s the local model looks at the recording
+    /// (`LivePreviewer`: only the tail since a pause, nothing in silence) and its text is shown in
+    /// the pill. The next preview waits at least twice as long as the last took, so the model is
+    /// never kept busy.
     private func previewLoop(started: Date) async {
         var interval: Double = 0.6
-        var sent = 0
+        let previewer = LivePreviewer()
         var previews = 0, busy: Double = 0
         defer {
             if previews > 0 { Log.info(String(format: "Live text: %d previews, %.2f s of model time", previews, busy), "dictation") }
@@ -128,19 +128,15 @@ final class Dictation: ObservableObject {
         while true {
             try? await Task.sleep(nanoseconds: UInt64(interval * 1e9))
             guard !Task.isCancelled, phase == .recording, startedAt == started else { return }
-            let samples = recorder.snapshot()
-            // Nothing new worth a look (less than 0.3 s since the last).
-            guard samples.count - sent >= Int(AudioRecorder.sampleRate * 0.3) else { continue }
-            sent = samples.count
             let start = Date()
-            guard let text = await EngineStore.shared.preview(samples) else { continue }
+            let recorder = recorder
+            guard let text = await previewer.next(count: recorder.count, read: recorder.samples) else { continue }
             let took = Date().timeIntervalSince(start)
             previews += 1
             busy += took
             interval = max(0.6, 2 * took)
             guard !Task.isCancelled, phase == .recording, startedAt == started else { return }
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            Indicator.shared.liveText(Prefs.dictationYo ? Yoficator.shared.restoreText(trimmed) : trimmed)
+            Indicator.shared.liveText(Prefs.dictationYo ? Yoficator.shared.restoreText(text) : text)
         }
     }
 

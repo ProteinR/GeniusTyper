@@ -9,6 +9,86 @@ import AppKit
 /// preview: the text pasted is still the transcription of the whole recording.
 ///
 /// `LiveWords` is the comparison of two transcripts, pure and tested; `LiveTextView` draws.
+
+/// Which audio the next preview transcribes (pure, tested). Each preview cost ~10 ms of CPU per
+/// second recorded (measured 2026-12-11: 10 s 0.1 s, 60 s 0.6 s): a minute of dictation kept a
+/// core busy. So the model sees only the tail since a pause: once the tail is longer than
+/// `tailLimit`, the speech up to the latest pause in it is transcribed once more and kept as
+/// text, and the previews go on from that pause. No preview while nothing new was said.
+/// Works on the recording's levels (`AudioRecorder.levels`, one per `levelChunk`, ~85 ms).
+enum PreviewWindow {
+    /// Chunks a second.
+    static let rate = AudioRecorder.sampleRate / Double(AudioRecorder.levelChunk)
+    /// The tail is cut at a pause once longer than this (seconds).
+    static let tailLimit = 6.0
+    /// … and at its quietest place once longer than this, pause or not.
+    static let hardLimit = 20.0
+    /// Over the background by this much is speech (4 dB on the levels' 40 dB scale, as
+    /// `LevelScale.isSpeech`).
+    static let speech: Float = 0.1
+
+    /// The background: the quietest tenth of the recording.
+    static func background(_ levels: [Float]) -> Float {
+        guard !levels.isEmpty else { return 0 }
+        let sorted = levels.sorted()
+        return sorted[sorted.count / 10]
+    }
+
+    /// Whether anything was said in these chunks.
+    static func hasSpeech(_ levels: ArraySlice<Float>, background: Float) -> Bool {
+        levels.contains { $0 > background + speech }
+    }
+
+    /// Where to cut the tail that starts at chunk `start` (a chunk index), or nil: not yet. The
+    /// latest pause (3 quiet chunks, ~0.25 s) at least 4 s after `start` and 1 s before the end,
+    /// cut in its middle; past `hardLimit` without a pause, the quietest place.
+    static func cut(_ levels: [Float], from start: Int, background: Float) -> Int? {
+        let end = levels.count
+        guard Double(end - start) > tailLimit * rate else { return nil }
+        let low = start + Int(3 * rate), high = end - Int(rate) - 3
+        guard low <= high else { return nil }
+        let quiet = background + speech
+        for i in stride(from: high, through: low, by: -1) where levels[i..<i + 3].allSatisfy({ $0 <= quiet }) {
+            return i + 1
+        }
+        guard Double(end - start) > hardLimit * rate else { return nil }
+        let quietest = (low...high).min { levels[$0..<$0 + 3].reduce(0, +) < levels[$1..<$1 + 3].reduce(0, +) }
+        return quietest.map { $0 + 1 }
+    }
+}
+
+/// Runs the previews of one dictation: what `PreviewWindow` says, through the local model.
+@MainActor
+final class LivePreviewer {
+    private var levels: [Float] = []
+    private var sent = 0
+    /// The text of the audio before `keptEnd` (samples), transcribed once.
+    private var kept = ""
+    private var keptEnd = 0
+
+    /// The text so far, or nil: nothing new to show (too little new audio, or silence). `count`
+    /// samples are recorded; `read` gives a part of them (only the parts needed are copied).
+    func next(count: Int, read: (Range<Int>) -> [Float]) async -> String? {
+        guard count - sent >= Int(AudioRecorder.sampleRate * 0.3) else { return nil }
+        let chunk = AudioRecorder.levelChunk
+        let from = levels.count
+        if count / chunk > from {
+            levels += AudioRecorder.levels(of: read(from * chunk..<count / chunk * chunk))
+        }
+        let background = PreviewWindow.background(levels)
+        let fresh = levels[min(levels.count, sent / chunk)...]
+        sent = count
+        guard PreviewWindow.hasSpeech(fresh, background: background) else { return nil }
+        if let cut = PreviewWindow.cut(levels, from: keptEnd / chunk, background: background) {
+            let end = cut * chunk
+            guard let text = await EngineStore.shared.preview(read(keptEnd..<end)) else { return nil }
+            kept = [kept, text.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }.joined(separator: " ")
+            keptEnd = end
+        }
+        guard let tail = await EngineStore.shared.preview(read(keptEnd..<count)) else { return nil }
+        return [kept, tail.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+}
 enum LiveWords {
     static func split(_ text: String) -> [String] {
         text.split(whereSeparator: { $0.isWhitespace }).map(String.init)
@@ -275,12 +355,12 @@ final class LiveTextView: NSView {
 
     // MARK: - Layers
 
-    private func glyphs(_ text: String, color: NSColor) -> CATextLayer {
+    private func glyphs(_ text: String, color: NSColor, channel: Int? = nil) -> CATextLayer {
         let layer = CATextLayer()
         layer.string = text
         layer.font = Self.font
         layer.fontSize = Self.font.pointSize
-        layer.foregroundColor = color.cgColor
+        layer.foregroundColor = channel.map { Self.channel(color, $0) } ?? color.cgColor
         layer.contentsScale = scale
         layer.truncationMode = .none
         layer.frame = CGRect(origin: .zero, size: Self.size(of: text))
@@ -294,28 +374,36 @@ final class LiveTextView: NSView {
                        blue: k == 2 ? c.blueComponent : 0, alpha: 1)
     }
 
-    /// Blue → white from `shown`, on a layer of the whole colour or of one channel.
-    private func addColor(_ layer: CATextLayer, shown: CFTimeInterval, channel k: Int? = nil) {
-        let pick = { (color: NSColor) in k.map { Self.channel(color, $0) } ?? color.cgColor }
-        layer.foregroundColor = pick(Self.white)
-        let color = CABasicAnimation(keyPath: "foregroundColor")
-        color.fromValue = pick(Self.blue)
-        color.toValue = pick(Self.white)
-        color.beginTime = shown + Self.hold
-        color.duration = Self.fade
-        color.fillMode = .backwards
-        layer.add(color, forKey: "color")
+    /// Blue → white from `shown`. Only opacity is animated: animating a text layer's
+    /// `foregroundColor` redraws its glyphs in the app every frame (three layers a letter: ~13 %
+    /// of a core while dictating, 2026-12-11), opacity is the render server's alone.
+    /// A channel layer (`channel` 0, 1, 2) goes from the blue's share of that channel to all of it.
+    private func addFade(_ layer: CALayer, from: Float, shown: CFTimeInterval) {
+        guard from < 1 else { return }
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = from
+        fade.toValue = 1
+        fade.beginTime = shown + Self.hold
+        fade.duration = Self.fade
+        fade.fillMode = .backwards
+        layer.add(fade, forKey: "color")
     }
+
+    /// How much of each channel of the white the blue has (red, green, blue).
+    private static let blueShare: [Float] = {
+        let b = blue.usingColorSpace(.sRGB) ?? blue, w = white.usingColorSpace(.sRGB) ?? white
+        return [b.redComponent / w.redComponent, b.greenComponent / w.greenComponent, b.blueComponent / w.blueComponent].map { Float(min(1, $0)) }
+    }()
 
     /// `text` as three layers, red, green and blue, screened together at `origin` in `parent`;
     /// each starts `offset` apart (red right and up, blue left and down) and converges from `time`.
     private func prism(_ text: String, in parent: CALayer, at origin: CGPoint, shown: CFTimeInterval,
                        offset: CGFloat, time: CFTimeInterval, duration: CFTimeInterval) {
         for k in 0..<3 {
-            let layer = glyphs(text, color: Self.white)
+            let layer = glyphs(text, color: Self.white, channel: k)
             layer.frame.origin = origin
             layer.compositingFilter = "screenBlendMode"
-            addColor(layer, shown: shown, channel: k)
+            addFade(layer, from: Self.blueShare[k], shown: shown)
             if k != 1 {
                 let sign: CGFloat = k == 0 ? 1 : -1
                 let move = CABasicAnimation(keyPath: "transform.translation")
@@ -373,9 +461,20 @@ final class LiveTextView: NSView {
         let word = words[index]
         word.layer.sublayers?.forEach { $0.removeFromSuperlayer() }
         word.layer.removeAnimation(forKey: "in")
-        let glyphs = glyphs(word.text, color: Self.white)
-        if now - word.shown < Self.hold + Self.fade { addColor(glyphs, shown: word.shown) }
-        word.layer.addSublayer(glyphs)
+        word.layer.addSublayer(glyphs(word.text, color: Self.white))
+        if now - word.shown < Self.hold + Self.fade {
+            // Blue over the white, fading out: the same blue → white by opacity alone.
+            let blue = glyphs(word.text, color: Self.blue)
+            blue.opacity = 0
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 1
+            fade.toValue = 0
+            fade.beginTime = word.shown + Self.hold
+            fade.duration = Self.fade
+            fade.fillMode = .backwards
+            blue.add(fade, forKey: "color")
+            word.layer.addSublayer(blue)
+        }
         words[index].settlesAt = now
         words[index].isSettled = true
         // All of it shows now (its letters may have been still to come).

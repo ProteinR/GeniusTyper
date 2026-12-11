@@ -174,3 +174,40 @@ The pill test feeds levels without the microphone: a real dictation adds `AVAudi
 a white shadow (radius 3) makes it glow. `--indicator-test`, two rounds: Полоски 2.6 %, Плотная
 волна 2.7–2.8 %, Линия 2.7 % (2.8 % before), footprint 23.0–23.9 MB; WindowServer 43–44 % against a
 45.8 % baseline, so within noise: the mask and the blur of a 100 × 30 pt layer cost nothing visible.
+
+## Words on the fly (0.27.2, 2026-12-11)
+
+`--live-text-test <audio>` (new): the audio played as a live dictation, looped, in four ways,
+logging the app's and the helper's CPU and footprint; `-liveTextTestSeconds 60`,
+`-liveTextTestRounds 1`, `-liveTextTestMode <prefix>` pick the length, rounds and one mode.
+Audio: 30 s of `say -v Milena` Russian. WindowServer sampled with `top` alongside. M-series,
+macOS 26.
+
+Model cost per preview, by length of the audio (the helper alone, 5 runs each): 2 s 32 ms of
+CPU, 10 s 104 ms, 20 s 270 ms, 30 s 366 ms, 60 s 594 ms, 90 s 848 ms. Every preview used to
+transcribe the whole recording every ~0.6 s, so a minute of dictation kept a core busy.
+
+| 25 s unless said | App CPU | Helper CPU | WindowServer | App footprint |
+|---|---|---|---|---|
+| Old pill (bars) | 2.0–3.1 % | — | ~2 % | 27 MB |
+| New pill, no words | 1.9–3.0 % | — | 1.7 % | 27 MB |
+| New pill + words (no model), before | 14.9 % | — | 2.9 % | 30 MB |
+| … after | 3.1–3.7 % | — | — | 30 MB |
+| Model on the whole recording, 60 s (before) | 3.3 % | 57 % | — | 120–188 MB |
+| Tail since a pause, 10 s limit, 60 s | 3.6 % | 21 % | — | 33 MB |
+| … 6 s limit (kept), 60 s | 3.7 % | 18.4 % | — | 33 MB |
+
+- **Words drawing** (`sample`): the blue → white of every letter was an animation of the text
+  layers' `foregroundColor`, three layers a letter: Core Animation redrew their glyphs in the app
+  every frame (`-[CATextLayer drawInContext:]` under `display_if_needed`). Now the letter's
+  colour layers fade in by opacity from the blue's share of their channel, and a settled word is
+  white with a blue copy over it fading out: render-server work only. The pill's shadow path is
+  set only when its size changes.
+- **Model**: `PreviewWindow` / `LivePreviewer` transcribe only the tail since the latest pause
+  (cut once longer than 6 s, at the quietest place past 20 s without one); the speech before it is
+  transcribed once and kept as text. No preview while nothing new was said (no level 4 dB over
+  the background), so pauses cost nothing (the looped test audio has none of those).
+- **Memory**: `AudioRecorder.snapshot()` handed out the whole array, so the recorder's next append
+  copied all of it, and each preview made new large blocks; macOS kept ~90 MB of freed large
+  blocks (`MALLOC_LARGE (empty)`) that `malloc_zone_pressure_relief` did not return. Now only the
+  parts needed are copied (`samples(_:)`): 33 MB after a minute, the same after the second round.

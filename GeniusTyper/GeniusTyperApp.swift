@@ -102,6 +102,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if arguments.contains("--indicator-demo") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Indicator.shared.demo() }
         }
+        if let index = arguments.firstIndex(of: "--live-text-test"), index + 1 < arguments.count {
+            runLiveTextTest(arguments[index + 1])
+        }
         if let index = arguments.firstIndex(of: "--transcribe-file"), index + 1 < arguments.count {
             transcribeFile(arguments[index + 1])
         }
