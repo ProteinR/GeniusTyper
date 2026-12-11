@@ -94,16 +94,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let sub = arguments.dropFirst(index + 2).first.flatMap(DictationSubpage.init(rawValue:))
             SettingsWindow.shared.show(page: page, dictation: sub)
         }
-        // `--menu [voices|history|clipboard]`: the left-click panel, optionally with a side column open.
+        // `--menu [history|clipboard]`: the left-click panel, optionally with a side column open.
         if let index = arguments.firstIndex(of: "--menu") {
             let side = arguments.dropFirst(index + 1).first
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.statusItem?.showPanel(side: side) }
         }
         if arguments.contains("--indicator-demo") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Indicator.shared.demo() }
-        }
-        if arguments.contains("--voices") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { VoicePanel.shared.show() }
         }
         if let index = arguments.firstIndex(of: "--transcribe-file"), index + 1 < arguments.count {
             transcribeFile(arguments[index + 1])

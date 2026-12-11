@@ -18,7 +18,7 @@ import SwiftUI
 /// - "Обновить" downloads the `.zip` next to the app (same volume) and installs it only if it is
 ///   Genius Typer, of the announced version, newer, matches the SHA-256 GitHub lists for the file,
 ///   and is **signed with the same certificate as the running copy** (its designated requirement,
-///   nested code included: the engine helper and SQLCipher): a replaced download is refused, and
+///   nested code included: the engine helper): a replaced download is refused, and
 ///   macOS keeps Input Monitoring, Accessibility and the microphone, which are tied to that
 ///   certificate. The bundle is swapped in place, Genius Typer quits as usual (Caps Lock goes back
 ///   to normal) and a small shell reopens it.

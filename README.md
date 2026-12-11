@@ -20,7 +20,6 @@ Silicon (M1, M2, M3, M4, M5):
 - **Voice dictation** on your Mac: hold right ⌥ and talk, the text is typed where the cursor is.
   NVIDIA Parakeet runs locally on the Neural Engine; nothing leaves the Mac unless you choose a cloud
   service.
-- **Telegram voice messages** transcribed from the Telegram app's cache (⌃⌥V).
 
 It replaces three apps — **Caramba Switcher** (or Punto Switcher), **Maccy** and **TypeWhisper**
 (or superwhisper, MacWhisper dictation) — with one icon, one login item and ~23 MB of memory.
@@ -94,14 +93,15 @@ Catalog (`GeniusTyper/Localizable.xcstrings`), so an English translation can be 
 - **Cloud, optional**: Groq, OpenAI, OpenRouter or any OpenAI-compatible `/audio/transcriptions`
   service with your own key (stored in the Keychain). The models come from the provider's own list;
   if the service fails, the local model takes over.
+- Words appear above the pill as you speak, new ones written letter by letter, each letter born split into colours that converge, as
+  through a prism
+  (the local model transcribes what was said so far every ~0.6 s; the text pasted is still the
+  transcription of the whole recording).
 - A small pill at the bottom of the screen with the microphone level as bars, a wave, a line or
   strands on a dot matrix that jump and fan out on sudden sounds such as "d" or "t" (its scale
   adapts to the microphone and the room, and is remembered per microphone), ё restored in the text,
   history with search, kept forever or for 30 days / 90 days / a year, and statistics (words,
   words per minute, time saved).
-- **Telegram voice messages**: the newest voice messages from the official Telegram app's cache,
-  transcribed locally and kept for a few days or forever, each with who sent it (the person, or
-  the author and the group); search them, copy or delete each text, also in the settings' history.
 
 ## Built for Apple Silicon
 
@@ -130,7 +130,6 @@ same scripts against both apps.
 | 7 s of speech | 0.07 s |
 | 10 s of speech | 0.08 s (0.35 s including the helper start) |
 | 20.7 s of speech | 0.28 s |
-| 9 s Telegram voice message | 0.46 s, model start included |
 
 **How it stays this light:**
 
@@ -240,7 +239,6 @@ app, for free, without sending your text or voice anywhere.
 | Switch layout with Caps Lock | System setting, Karabiner-Elements | Built in, instant, with undo |
 | Clipboard history | Maccy, Paste, Raycast | ⇧⌘C, searchable in either layout |
 | Voice typing / dictation | superwhisper, MacWhisper, Wispr Flow, TypeWhisper | Local Parakeet on the Neural Engine, or Groq/OpenAI/OpenRouter |
-| Transcribe Telegram voice messages | Telegram Premium, bots | Local, from Telegram's cache |
 
 ## FAQ
 
@@ -261,10 +259,6 @@ takes ⇧⌘C; quit it or change the shortcut.
 
 ## Notes
 
-- Telegram voice messages are read from the cache of the official Telegram for macOS app
-  (`ru.keepcoder.Telegram`); only files Telegram has downloaded are found. The sender comes from
-  Telegram's own database on this Mac, opened read-only with [SQLCipher](https://github.com/sqlcipher/SQLCipher.swift)
-  (BSD) in the helper process; with a passcode set in Telegram the names are not shown.
 - The ё dictionary is built from [eyo-kernel](https://github.com/hcodes/eyo-kernel) (MIT,
   `GeniusTyper/yo-LICENSE.txt`). Parakeet Ultra is Moondream's, built on NVIDIA's Parakeet v3, CC BY 4.0.
 - The dictation animations (a cat in a wig, Bruce Almighty) are made from widely shared GIFs and

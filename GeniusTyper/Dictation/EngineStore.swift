@@ -203,6 +203,21 @@ final class EngineStore: ObservableObject {
         return (try await parakeet.transcribe(samples, model: model), model.shortTitle)
     }
 
+    /// The text of a recording still going on, for the words above the pill: the local model
+    /// only (a cloud service asked every half second would cost money and be slow), so nothing
+    /// while a cloud engine is chosen. Nil on any failure: the preview just waits for the next.
+    func preview(_ samples: [Float]) async -> String? {
+        guard activeCloud == nil, ParakeetEngine.isDownloaded(.parakeetUltra) else { return nil }
+        prepare()
+        do {
+            try await loadTask?.value
+            return try await parakeet.transcribe(samples, model: .parakeetUltra)
+        } catch {
+            Log.debug("Preview failed: \(Log.describe(error))", "engine")
+            return nil
+        }
+    }
+
     // MARK: - Unloading
 
     private func scheduleUnload() {

@@ -20,6 +20,7 @@ final class Dictation: ObservableObject {
     private var startedAt = Date()
     private var targetApp: NSRunningApplication?
     private var job: Task<Void, Never>?
+    private var previewTask: Task<Void, Never>?
 
     /// Shorter recordings are a slip of the finger: dropped without a sound.
     static let minimumDuration: TimeInterval = 0.3
@@ -35,7 +36,6 @@ final class Dictation: ObservableObject {
         } else {
             cancel(reason: "dictation off")
             HotkeyMonitor.shared.stop()
-            VoicePanel.shared.close()
             EngineStore.shared.unloadNow()
         }
         Log.info("Dictation \(on ? "on" : "off")", "dictation")
@@ -47,8 +47,8 @@ final class Dictation: ObservableObject {
         keys.onRelease = { [weak self] in self?.keyUp() }
         keys.onEscape = { [weak self] in self?.cancel(reason: "Esc") }
         keys.onChord = { [weak self] in self?.cancel(reason: "chord") }
-        keys.onVoices = { VoicePanel.shared.toggle() }
         recorder.onLevel = { Indicator.shared.level($0) }
+        recorder.onDetail = { Indicator.shared.detail($0) }
         keys.start()
     }
 
@@ -110,7 +110,38 @@ final class Dictation: ObservableObject {
             }
         }
         EngineStore.shared.prepare()
+        if Prefs.liveText { previewTask = Task { await previewLoop(started: started) } }
         Log.info("Recording into \(targetApp?.localizedName ?? "?")", "dictation")
+    }
+
+    /// The words as they are spoken: what was recorded so far goes to the local model every
+    /// ~0.6 s and its text is shown above the pill (`LiveTextView`). Ultra takes ~50 ms for a 10 s
+    /// phrase; as the recording grows, the next preview waits twice as long as the last took, so
+    /// a long dictation never keeps the model busy.
+    private func previewLoop(started: Date) async {
+        var interval: Double = 0.6
+        var sent = 0
+        var previews = 0, busy: Double = 0
+        defer {
+            if previews > 0 { Log.info(String(format: "Live text: %d previews, %.2f s of model time", previews, busy), "dictation") }
+        }
+        while true {
+            try? await Task.sleep(nanoseconds: UInt64(interval * 1e9))
+            guard !Task.isCancelled, phase == .recording, startedAt == started else { return }
+            let samples = recorder.snapshot()
+            // Nothing new worth a look (less than 0.3 s since the last).
+            guard samples.count - sent >= Int(AudioRecorder.sampleRate * 0.3) else { continue }
+            sent = samples.count
+            let start = Date()
+            guard let text = await EngineStore.shared.preview(samples) else { continue }
+            let took = Date().timeIntervalSince(start)
+            previews += 1
+            busy += took
+            interval = max(0.6, 2 * took)
+            guard !Task.isCancelled, phase == .recording, startedAt == started else { return }
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            Indicator.shared.liveText(Prefs.dictationYo ? Yoficator.shared.restoreText(trimmed) : trimmed)
+        }
     }
 
     /// `-saveDictationAudio <file.wav>` (a launch argument): each dictation's audio is written
@@ -131,6 +162,8 @@ final class Dictation: ObservableObject {
     private func finish() {
         guard phase == .recording else { return }
         HotkeyMonitor.shared.watchKeys(false)
+        previewTask?.cancel()
+        previewTask = nil
         let samples = recorder.stop()
         let duration = Double(samples.count) / AudioRecorder.sampleRate
         saveAudioIfAsked(samples)
@@ -182,6 +215,8 @@ final class Dictation: ObservableObject {
     private func cancel(reason: String) {
         guard phase == .recording else { return }
         HotkeyMonitor.shared.watchKeys(false)
+        previewTask?.cancel()
+        previewTask = nil
         recorder.stop()
         press.reset()
         phase = .idle

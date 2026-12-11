@@ -88,9 +88,6 @@ struct Shortcut: Codable, Equatable {
     /// Settings key.
     static let defaultsKey = "dictationShortcut"
 
-    /// "Голосовые из Telegram": ⌃⌥V.
-    static let voicesDefaultsKey = "voicesShortcut"
-    static let voicesDefault = Shortcut(keyCode: UInt16(kVK_ANSI_V), modifiers: NSEvent.ModifierFlags([.control, .option]).rawValue)
 
     static func load(from defaults: UserDefaults = .standard, key: String = defaultsKey, default fallback: Shortcut = .rightOption) -> Shortcut {
         guard let data = defaults.data(forKey: key),

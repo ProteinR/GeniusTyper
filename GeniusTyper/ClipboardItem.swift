@@ -99,7 +99,7 @@ enum ClipboardRules {
         matches(item.kind == .image ? item.title : (item.text ?? ""), query: query, alternative: alternative)
     }
 
-    /// The same for any text (the Telegram voices' search).
+    /// The same for any text (the dictations' search).
     static func matches(_ haystack: String, query: String, alternative: String?) -> Bool {
         func all(_ query: String) -> Bool {
             let words = query.split(whereSeparator: \.isWhitespace)

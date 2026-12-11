@@ -4,7 +4,7 @@ import ProteinKit
 
 /// The pages of Диктовка opened from its list.
 enum DictationSubpage: String {
-    case recognition, key, recording, indicator, history, voices
+    case recognition, key, recording, indicator, history
 
     var title: LocalizedStringKey {
         switch self {
@@ -13,14 +13,12 @@ enum DictationSubpage: String {
         case .recording: return "Запись и вставка"
         case .indicator: return "Индикатор"
         case .history: return "История диктовок"
-        case .voices: return "Голосовые из Telegram"
         }
     }
 }
 
 /// Диктовка: the switch, then a list of rows (as in MeetRec and System Settings), each opening its
-/// own page, so nothing unfolds in place (asked 2026-11-19 after an interactive mockup). The
-/// Telegram voices are one row with their switch; their page opens only while they are on.
+/// own page, so nothing unfolds in place (asked 2026-11-19 after an interactive mockup).
 /// While dictation is off the rest is grey and nothing records.
 struct DictationPage: View {
     @ObservedObject var navigation: SettingsWindow.Navigation
@@ -29,17 +27,14 @@ struct DictationPage: View {
     @AppStorage("dictationSounds") private var sounds = true
     @AppStorage("escCancels") private var escCancels = true
     @AppStorage("dictationYo") private var yo = true
-    @AppStorage("voicesEnabled") private var voices = false
-    @AppStorage("voicesKeepDays") private var keepDays = 7
-    @AppStorage("voicesSenders") private var senders = true
     @AppStorage("dictationKeepDays") private var dictationKeepDays = 0
-    /// The stored voice texts and the dictations: how many and how much space, read on opening.
-    @State private var stored = (count: 0, bytes: Int64(0))
+    /// The dictations: how many and how much space, read on opening.
     @State private var dictations = (count: 0, bytes: Int64(0))
     /// A shorter period chosen for the dictations: asked first, the older ones are deleted for good.
     @State private var shorterKeep: Int?
     @AppStorage("mascot") private var mascot = Mascot.none.rawValue
     @AppStorage("levelStyle") private var levelStyle = LevelStyle.bars.rawValue
+    @AppStorage("liveText") private var liveText = true
 
     var body: some View {
         Group {
@@ -54,7 +49,6 @@ struct DictationPage: View {
         }
         .toggleStyle(LightSwitchStyle(spreads: true))
         .onAppear(perform: countStored)
-        .onChange(of: keepDays) { countStored() }
         .onChange(of: dictationKeepDays) {
             History.shared.prune(keepDays: dictationKeepDays)
             countStored()
@@ -89,21 +83,8 @@ struct DictationPage: View {
                 SettingsLinkRow(symbol: "clock.fill", tint: .orange, title: "История диктовок", summary: historySummary) { open(.history) }
             }
             .active(enabled)
-            Section {
-                SettingsLinkRow(symbol: "paperplane.fill", tint: .cyan, title: "Голосовые из Telegram",
-                                summary: voices ? voicesSummary
-                                                : String(localized: "Выключено. Расшифровывает голосовые из Telegram на этом Mac; включите, чтобы настроить"),
-                                opens: voices, action: { open(.voices) }) {
-                    Toggle("", isOn: voicesBinding).labelsHidden().fixedSize()
-                }
-            }
-            .active(enabled)
         }
         .formStyle(.grouped)
-    }
-
-    private var voicesBinding: Binding<Bool> {
-        Binding(get: { voices }, set: { voices = $0; HotkeyMonitor.shared.installVoices() })
     }
 
     private var recordingSummary: String {
@@ -115,15 +96,14 @@ struct DictationPage: View {
     private var indicatorSummary: String {
         let style = (LevelStyle(rawValue: levelStyle) ?? .bars).title
         let animation = Mascot(rawValue: mascot) ?? .none
-        return animation == .none ? style : "\(style) · \(animation.title)"
+        var parts = [style]
+        if liveText { parts.append(String(localized: "текст на лету")) }
+        if animation != .none { parts.append(animation.title) }
+        return parts.joined(separator: " · ")
     }
 
     private var historySummary: String {
         String(localized: "Хранить: \(Self.daysTitle(dictationKeepDays).lowercased()) · диктовок: \(dictations.count) · \(ByteCountFormatter.string(fromByteCount: dictations.bytes, countStyle: .file))")
-    }
-
-    private var voicesSummary: String {
-        String(localized: "\(HotkeyMonitor.shared.voicesShortcut.title) · хранить: \(Self.daysTitle(keepDays).lowercased()) · расшифровок: \(stored.count)")
     }
 
     @ViewBuilder
@@ -134,7 +114,7 @@ struct DictationPage: View {
         case .key:
             Form {
                 Section {
-                    ShortcutRow(kind: .dictation)
+                    ShortcutRow()
                     Toggle(isOn: $escCancels) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Esc отменяет запись")
@@ -200,6 +180,15 @@ struct DictationPage: View {
                         Text("Анимация")
                         Text("Персонаж над индикатором печатает, пока вы говорите").font(.caption).foregroundStyle(.secondary)
                     }
+                    Toggle(isOn: $liveText) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Показывать слова на лету")
+                            Text(store.usesCloud
+                                 ? "Только с моделью на этом Mac: с облачным сервисом слов не будет"
+                                 : "Над индикатором появляются слова, пока вы говорите; вставится точный текст всей записи")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -237,58 +226,10 @@ struct DictationPage: View {
                 }
             }
             .formStyle(.grouped)
-        case .voices:
-            Form {
-                Section {
-                    Toggle(isOn: voicesBinding) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Голосовые из Telegram")
-                            Text("Расшифровка последних голосовых: в панели по клику на значок и по сочетанию клавиш")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    ShortcutRow(kind: .voices)
-                        .active(voices)
-                    Toggle(isOn: $senders) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Показывать отправителя")
-                            Text("Имя берётся из базы Telegram на этом Mac (только чтение). Не работает, если в Telegram включён код-пароль")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .active(voices)
-                    LabeledContent {
-                        Menu {
-                            ForEach([1, 3, 7, 30, 0], id: \.self) { days in
-                                Button(Self.daysTitle(days)) { keepDays = days }
-                            }
-                        } label: {
-                            Text(Self.daysTitle(keepDays))
-                        }
-                        .fixedSize()
-                    } label: {
-                        Text("Хранить расшифровки")
-                        Text(keepDays == 0
-                             ? "Показываются сразу; новые голосовые за последние 7 дней расшифровываются при открытии"
-                             : "Показываются сразу; новые голосовые за это время расшифровываются при открытии")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Text("Расшифровок: \(stored.count) · \(ByteCountFormatter.string(fromByteCount: stored.bytes, countStyle: .file))")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    .active(voices)
-                } footer: {
-                    Text("Голосовые берутся из кеша приложения Telegram. Чтобы туда не попадали голосовые из групп, в Telegram → Настройки → Данные и память → Автозагрузка медиа оставьте голосовые только для личных чатов.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .formStyle(.grouped)
         }
     }
 
     private func countStored() {
-        stored = (VoiceTranscripts.shared.storedCount, VoiceTranscripts.storedBytes)
         dictations = (History.shared.count(), History.shared.bytes)
     }
 
@@ -330,22 +271,14 @@ struct PermissionRow: View {
 
 /// A key setting: the current key and "Изменить", which waits for a new one. The dictation key:
 /// a modifier pressed and released alone (right ⌥, right ⌘, Fn…), a key with ⌃/⌥/⌘, or an F-key
-/// alone. "Голосовые из Telegram": a key with ⌃/⌥/⌘ or an F-key (a hot key, no single modifier).
+/// alone.
 private struct ShortcutRow: View {
-    enum Kind { case dictation, voices }
-
-    let kind: Kind
-    @State private var shortcut: Shortcut
+    @State private var shortcut = HotkeyMonitor.shared.shortcut
     @State private var recording = false
     @State private var monitor: Any?
     @State private var pendingModifier: UInt16?
 
-    init(kind: Kind) {
-        self.kind = kind
-        _shortcut = State(initialValue: kind == .dictation ? HotkeyMonitor.shared.shortcut : HotkeyMonitor.shared.voicesShortcut)
-    }
-
-    private var defaultShortcut: Shortcut { kind == .dictation ? .rightOption : .voicesDefault }
+    private let defaultShortcut = Shortcut.rightOption
 
     var body: some View {
         LabeledContent {
@@ -360,14 +293,10 @@ private struct ShortcutRow: View {
                 }
             }
         } label: {
-            if kind == .dictation {
-                Text("Клавиша")
-                Text("Удерживайте — диктовка, пока держите. Нажмите коротко — до следующего нажатия.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Сочетание клавиш")
-            }
+            Text("Клавиша")
+            Text("Удерживайте — диктовка, пока держите. Нажмите коротко — до следующего нажатия.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .onDisappear(perform: stop)
     }
@@ -391,17 +320,13 @@ private struct ShortcutRow: View {
 
     private func save(_ new: Shortcut) {
         shortcut = new
-        if kind == .dictation {
-            HotkeyMonitor.shared.setShortcut(new)
-        } else {
-            HotkeyMonitor.shared.setVoicesShortcut(new)
-        }
+        HotkeyMonitor.shared.setShortcut(new)
     }
 
     /// True = the event was used.
     private func handle(_ event: NSEvent) -> Bool {
         if event.type == .flagsChanged {
-            guard kind == .dictation, let key = Shortcut.modifierKeys[event.keyCode] else { return false }
+            guard let key = Shortcut.modifierKeys[event.keyCode] else { return false }
             let down = UInt64(event.modifierFlags.rawValue) & key.deviceMask != 0
             if down {
                 // A second modifier while one is held: a combination is coming, not a single key.

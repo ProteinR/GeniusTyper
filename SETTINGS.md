@@ -57,16 +57,13 @@ defaults write com.dmemruk.GeniusTyper autoOffApps -array-add com.sublimetext.4
 | `models.<engine>` | array | — | The provider's speech models as its `/models` last listed them (filled after a key is saved). |
 | `unloadAfterMinutes` | int | `5` | The local model leaves memory after this many idle minutes; `0` = never. |
 | `dictationYo` | bool | `true` | ё in dictated text. |
+| `liveText` | bool | `true` | Words shown above the pill as they are spoken, from the local model (none with a cloud engine). |
 | `dictationSounds` | bool | `true` | Start and done sounds. |
 | `escCancels` | bool | `true` | Esc cancels a recording. |
 | `dictationKeepDays` | int | `0` | Dictations are kept in the history this many days (30 / 90 / 365; 0 = forever). Older ones are deleted after each dictation, with their statistics. |
 | `levelStyle` | string | `bars` | Microphone level in the pill: `bars`, `wave`, `line`, `strands` (two strands braiding on a dot matrix, more of them fanning out on sudden sounds). |
 | `levelScales` | data (JSON) | — | Learnt scale of the level bars per microphone name (`floor`, `peak`, in level units of 40 dB per 1.0); written when a dictation ends. Delete it to start over. |
 | `mascot` | string | `none` | Animation above the pill: `none`, `wigCat`, `bruce` (the removed `monkey` and `greyCat` read as `none`). |
-| `voicesEnabled` | bool | `false` | Telegram voice messages (inside dictation); off = Telegram's folder is never read. On for those who had transcribed voices before 0.21.1. |
-| `voicesShortcut` | data (JSON) | ⌃⌥V | Same format as `clipboardHotKey`. |
-| `voicesSenders` | bool | `true` | Show who sent a voice message (read from Telegram's database on this Mac). |
-| `voicesKeepDays` | int | `7` | Voice message texts are kept this many days (1 / 3 / 7 / 30; 0 = forever, new voice messages of the last 7 days are then transcribed on opening). |
 
 API keys are not in the defaults: they are in the login Keychain, service `com.dmemruk.GeniusTyper`,
 account = the engine (`groq`, `openAI`, `openRouter`, `custom`).
@@ -98,4 +95,3 @@ account = the engine (`groq`, `openAI`, `openRouter`, `custom`).
 |---|---|---|
 | `verboseLog` | bool | Debug lines in `~/Library/Logs/GeniusTyper/geniustyper.log` (restart to apply). |
 | `saveDictationAudio` | string | Launch argument `-saveDictationAudio <file.wav>`: each dictation's audio is written there. |
-| `voicesRoot` | string | Launch argument `-voicesRoot <folder>`: look for voice messages in a test folder. |

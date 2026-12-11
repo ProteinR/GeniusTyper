@@ -18,6 +18,8 @@ final class Indicator {
     private var panel: NSPanel?
     private var pill: PillView?
     private var mascot: MascotView?
+    /// The words as they are spoken, above the pill (`LiveTextView`), while recording and transcribing.
+    private var words: LiveTextView?
     private var timer: Timer?
     private var hideWork: DispatchWorkItem?
     private var demoTimer: Timer?
@@ -39,9 +41,12 @@ final class Indicator {
             lastLevel = CACurrentMediaTime()
             speechSeconds = 0
         }
+        if case .recording = state, pill.state != state { removeWords() }
+        if case .transcribing = state { words?.settle() }
         pill.state = state
         if case .recording = state { pill.bars.reset(style: LevelStyle.current) }
         if case .message = state {
+            removeWords()
             removeMascot()
         } else if mascot == nil, let view = MascotView(Mascot.current) {
             panel?.contentView?.addSubview(view)
@@ -73,6 +78,50 @@ final class Indicator {
         mascot?.heard(loud: loudness > 0.8)
     }
 
+    /// The finer detail (four parts a level, with hiss), for the "Нити" style.
+    func detail(_ parts: [AudioRecorder.LevelDetail]) {
+        guard let pill, case .recording = pill.state else { return }
+        pill.bars.push(parts, scale: scale)
+    }
+
+    /// What was said so far (`Dictation`'s preview), shown above the pill.
+    func liveText(_ text: String) {
+        guard let pill, let panel else { return }
+        switch pill.state {
+        case .recording, .transcribing: break
+        case .message: return
+        }
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Nothing heard (yet, or a preview took everything back): no empty card.
+        guard !text.isEmpty else {
+            if words != nil {
+                removeWords()
+                place()
+            }
+            return
+        }
+        var created = false
+        if words == nil {
+            let view = LiveTextView(frame: NSRect(x: 0, y: 0, width: LiveTextView.width, height: 32))
+            panel.contentView?.addSubview(view)
+            // The window's shadow would be taken from one frame of the words and stay.
+            panel.hasShadow = false
+            words = view
+            created = true
+        }
+        guard let words else { return }
+        words.update(text)
+        // A new card must be placed above the pill (it starts at the window's corner, over the
+        // level, and the window must grow to hold it: 2026-12-11 it sat empty over the strands).
+        if created || words.frame.height != words.height { place() }
+    }
+
+    private func removeWords() {
+        words?.removeFromSuperview()
+        words = nil
+        panel?.hasShadow = mascot == nil
+    }
+
     /// The recording is over: keep what the scale learnt for this microphone, if it heard speech.
     private func endRecording() {
         guard let microphone, speechSeconds >= 1 else { return }
@@ -86,6 +135,7 @@ final class Indicator {
     /// For choosing the animation in the settings and for `--indicator-demo`.
     func demo() {
         demoTimer?.invalidate()
+        demoStep = -1
         let started = Date()
         show(.recording(since: started))
         let timer = Timer(timeInterval: 1.0 / 12, repeats: true) { [weak self] timer in
@@ -99,10 +149,29 @@ final class Indicator {
                 }
                 let talking = elapsed.truncatingRemainder(dividingBy: 2.5) < 1.5
                 self.level(talking ? Float.random(in: 0.15...0.36) + (Float.random(in: 0...1) < 0.15 ? 0.1 : 0) : 0)
+                // The words as a preview brings them: a few more every ~0.6 s, now and then the
+                // last one corrected.
+                let step = Int(elapsed / 0.6)
+                if Prefs.liveText, step != self.demoStep {
+                    self.demoStep = step
+                    self.liveText(Self.demoText(step))
+                }
             }
         }
         RunLoop.main.add(timer, forMode: .common)
         demoTimer = timer
+    }
+
+    private var demoStep = -1
+
+    /// The demo's transcript after `step` previews.
+    static func demoText(_ step: Int) -> String {
+        let words = String(localized: "Привет! Это проверка живого текста: слова появляются прямо во время диктовки, сначала синими, потом белеют").split(separator: " ")
+        let count = min(words.count, max(0, step - 1) * 2)
+        var text = words.prefix(count).joined(separator: " ")
+        // A preview often hears the newest word wrong and fixes it in the next one.
+        if count > 0, count < words.count, step % 3 == 0 { text = words.prefix(count - 1).joined(separator: " ") + " " + String(words[count - 1].prefix(3)) }
+        return text
     }
 
     func hide() {
@@ -111,6 +180,7 @@ final class Indicator {
         endRecording()
         timer?.invalidate()
         timer = nil
+        removeWords()
         removeMascot()
         pill?.bars.stopAnimating()
         panel?.orderOut(nil)
@@ -140,7 +210,7 @@ final class Indicator {
     private func removeMascot() {
         mascot?.removeFromSuperview()
         mascot = nil
-        panel?.hasShadow = true
+        panel?.hasShadow = words == nil
     }
 
     /// Bottom centre of the screen with the pointer, above the Dock; the mascot above the pill.
@@ -148,11 +218,18 @@ final class Indicator {
         guard let panel, let pill else { return }
         let pillSize = pill.fittingSize
         var size = pillSize
+        if let words {
+            size.width = max(size.width, LiveTextView.width)
+            words.frame = NSRect(x: 0, y: size.height + 6, width: LiveTextView.width, height: words.height)
+            size.height += 6 + words.height
+        }
         if let mascot {
             size.width = max(size.width, mascot.frame.width)
+            mascot.setFrameOrigin(NSPoint(x: 0, y: size.height + 2 - MascotView.shadowPad))
             size.height += mascot.frame.height + 2 - MascotView.shadowPad
-            mascot.setFrameOrigin(NSPoint(x: ((size.width - mascot.frame.width) / 2).rounded(), y: pillSize.height + 2 - MascotView.shadowPad))
         }
+        words?.setFrameOrigin(NSPoint(x: ((size.width - LiveTextView.width) / 2).rounded(), y: words?.frame.minY ?? 0))
+        if let mascot { mascot.setFrameOrigin(NSPoint(x: ((size.width - mascot.frame.width) / 2).rounded(), y: mascot.frame.minY)) }
         pill.frame = NSRect(x: ((size.width - pillSize.width) / 2).rounded(), y: 0, width: pillSize.width, height: pillSize.height)
         pill.placeBars()
         let mouse = NSEvent.mouseLocation
@@ -234,7 +311,7 @@ private final class PillView: NSView {
     override var fittingSize: NSSize {
         let textWidth: CGFloat
         switch state {
-        case .recording: return NSSize(width: 14 + 8 + 8 + bars.frame.width + 14, height: max(38, bars.frame.height + 8))
+        case .recording: return NSSize(width: 14 + 8 + 8 + bars.frame.width + 14, height: 38)
         case .transcribing: textWidth = ((String(localized: "Распознаю") + "...") as NSString).size(withAttributes: Self.textAttributes).width
         case .message: textWidth = (text as NSString).size(withAttributes: Self.textAttributes).width
         }
@@ -314,8 +391,14 @@ private final class BarsView: NSView {
     private var strandsLayer: CALayer?
     private var strands = StrandsMotion()
     private var painter: StrandsPainter?
-    /// The newest loudness on the microphone's scale, for the strands.
+    /// The newest loudness and amplitude on the microphone's scale, for the strands.
     private var level: CGFloat = 0
+    private var amplitude: CGFloat = 0
+    private var hiss: CGFloat = 0
+    /// The microphone's finer detail waiting for its moment: four parts a level, played out over
+    /// the level's ~85 ms.
+    private var details: [(time: CFTimeInterval, amplitude: CGFloat, hiss: CGFloat)] = []
+    private var lastDetail: CFTimeInterval = 0
     private var barLayers: [CALayer] = []
     private var flatLayer: CALayer?
     /// Holds the bars or the line and glows; the view's own layer fades its ends (`fade`).
@@ -347,7 +430,7 @@ private final class BarsView: NSView {
 
     func reset(style: LevelStyle) {
         self.style = style
-        setFrameSize(NSSize(width: style.width, height: style.height))
+        setFrameSize(NSSize(width: style.width, height: Self.maxHeight))
         columns = Array(repeating: 0, count: style.historyCount + 1)
         offset = 0
         trace = Array(repeating: 0, count: LevelStyle.traceCount)
@@ -369,10 +452,11 @@ private final class BarsView: NSView {
         content.frame = bounds
         // Taller than the view, so the glow above and below the highest bars is not cut off.
         fade.frame = bounds.insetBy(dx: 0, dy: -2 * Self.glowRadius)
-        // The strands fade over a fifth of the field on the left, less on the right, as previewed.
-        let (fadeLeft, fadeRight) = style == .strands ? (bounds.width * 0.22, bounds.width * 0.13) : (Self.fadeLeft, Self.fadeRight)
+        // The strands also close at their ends (`StrandsMotion.taper`); the fade only softens the
+        // line there, little on the left, where the newest sound comes in and must show at once.
+        let (fadeLeft, fadeRight) = style == .strands ? (bounds.width * 0.04, bounds.width * 0.12) : (Self.fadeLeft, Self.fadeRight)
         fade.locations = [0, NSNumber(value: Double(fadeLeft / bounds.width)), NSNumber(value: Double(1 - fadeRight / bounds.width)), 1]
-        // No glow on the strands: on a real screen it blurred the dots into a band (0.24.0).
+        // No glow on the strands: on a real screen it blurred the dots into a band.
         content.shadowOpacity = style == .strands ? 0 : Self.glowOpacity
         CATransaction.commit()
         switch style {
@@ -409,7 +493,7 @@ private final class BarsView: NSView {
             lineLayer = layer
             updateLine()
         case .strands:
-            let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
+            let scale = window?.screen?.backingScaleFactor ?? window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
             let layer = CALayer()
             layer.frame = bounds
             layer.contentsScale = scale
@@ -417,6 +501,9 @@ private final class BarsView: NSView {
             strandsLayer = layer
             strands = StrandsMotion()
             level = 0
+            amplitude = 0
+            hiss = 0
+            details.removeAll()
             painter = StrandsPainter(size: bounds.size, scale: scale)
             updateStrands(now: CACurrentMediaTime())
         }
@@ -427,9 +514,28 @@ private final class BarsView: NSView {
     /// wave, its amplitude for the line.
     func push(_ level: CGFloat, scale: LevelScale) {
         let value = style == .line ? scale.amplitude(level) : scale.loudness(level)
-        self.level = value
+        // The strands open with the loudness and swell and pulse with the amplitude (from the
+        // finer detail while it comes; the demo and the tests give levels only).
+        self.level = scale.loudness(level)
+        if CACurrentMediaTime() - lastDetail > 0.3 {
+            amplitude = scale.amplitude(level)
+            hiss = 0
+        }
         if value > 0 { heardSound = true }
         target = value
+    }
+
+    /// Four parts of a level (~21 ms each), with how much of each is hiss, for the strands.
+    func push(_ parts: [AudioRecorder.LevelDetail], scale: LevelScale) {
+        guard style == .strands, !parts.isEmpty else { return }
+        let now = CACurrentMediaTime()
+        lastDetail = now
+        let step = 0.085 / Double(parts.count)
+        for (index, part) in parts.enumerated() {
+            let level = CGFloat(part.level)
+            details.append((now + Double(index) * step, scale.amplitude(level), scale.isSpeech(level) ? CGFloat(part.hiss) : 0))
+        }
+        if details.count > 16 { details.removeFirst(details.count - 16) }
     }
 
     func stopAnimating() {
@@ -455,8 +561,12 @@ private final class BarsView: NSView {
         let elapsed = CGFloat(min(0.05, now - lastStep))
         lastStep = now
         if style == .strands {
-            // Always moving, slowly in silence, so it never looks frozen.
-            strands.step(value: level, elapsed: elapsed, now: now)
+            while let first = details.first, first.time <= now {
+                amplitude = first.amplitude
+                hiss = first.hiss
+                details.removeFirst()
+            }
+            strands.step(loudness: level, amplitude: amplitude, hiss: hiss, elapsed: elapsed, now: now)
             updateStrands(now: now)
             return
         }
@@ -573,12 +683,9 @@ enum LevelStyle: String, CaseIterable, Identifiable {
         case .bars: 70
         case .wave: 98
         case .line: 100
-        case .strands: 180
+        case .strands: 120
         }
     }
-
-    /// The strands' 11 rows of dots (33 pt) need a taller pill.
-    var height: CGFloat { self == .strands ? StrandsPainter.fieldHeight + 4 : BarsView.maxHeight }
 
     static var current: LevelStyle { LevelStyle(rawValue: Prefs.levelStyle) ?? .bars }
 }

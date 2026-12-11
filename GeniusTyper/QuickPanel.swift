@@ -3,8 +3,7 @@ import SwiftUI
 import ProteinKit
 
 /// What the menu bar icon's left click opens: a short menu-like panel under the icon. Only what is
-/// used daily: the dictation and clipboard histories and the Telegram voices (each a second column
-/// beside it, the voices open at once when they are on, so the latest ones start transcribing), "Исправлять текст"
+/// used daily: the dictation and clipboard histories (each a second column beside it), "Исправлять текст"
 /// for everything typed and for the app in front, the settings and quit. Rows of switched-off
 /// parts are not shown. Built on show and released on close; Esc, a click elsewhere or the icon
 /// again closes it. Does not take the focus from the app in front, but becomes key so the history
@@ -27,8 +26,7 @@ final class QuickPanel {
         self.button = button
         self.anchor = anchor
         if panel == nil {
-            let initial = side.flatMap(Side.init(rawValue:)) ?? (Prefs.dictationEnabled && Prefs.voicesEnabled ? .voices : nil)
-            build(side: initial)
+            build(side: side.flatMap(Side.init(rawValue:)))
         }
         fit(initial: true)
         panel?.makeKeyAndOrderFront(nil)
@@ -44,7 +42,6 @@ final class QuickPanel {
         panel = nil
         host = nil
         button?.highlight(false)
-        VoiceTranscripts.shared.clear()
         Memory.giveBackSoon()
     }
 
@@ -123,10 +120,10 @@ final class QuickPanel {
     }
 }
 
-private enum Side: String { case voices, history, clipboard }
+private enum Side: String { case history, clipboard }
 
-/// The size of the side columns (voices, dictations, clipboard) and of their lists, so switching between
-/// them or new voice texts arriving never resize the panel (it jumped, 2026-10-28).
+/// The size of the side columns (dictations, clipboard) and of their lists, so switching between
+/// them never resizes the panel (it jumped, 2026-10-28).
 /// The whole column has a fixed size and its list takes what is left.
 enum SideColumn {
     static let width: CGFloat = 400
@@ -141,16 +138,12 @@ private struct QuickMenuView: View {
     @ObservedObject private var observer = Observer.shared
     @ObservedObject private var clipboard = ClipboardStore.shared
     @AppStorage("dictationEnabled") private var dictation = false
-    @AppStorage("voicesEnabled") private var voices = false
     /// Who holds Secure Input, checked when the panel opens.
     @State private var secureInput = SecureInput.holder()
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             switch side {
-            case .voices:
-                VoicesView(close: close)
-                Divider()
             case .history:
                 HistorySide(close: close)
                 Divider()
@@ -167,9 +160,7 @@ private struct QuickMenuView: View {
         .onAppear { side = initialSide }
         // The update banner grows or goes (downloading, an error, skipped) while the panel is open.
         .onReceive(Updater.shared.$state.dropFirst()) { _ in DispatchQueue.main.async(execute: resized) }
-        .onChange(of: side) { old, new in
-            // The voices keep transcribing while the history is shown; the panel's close clears them.
-            if new == .voices { VoiceTranscripts.shared.refreshIfEmpty() }
+        .onChange(of: side) { _, _ in
             DispatchQueue.main.async(execute: resized)
         }
     }
@@ -177,12 +168,6 @@ private struct QuickMenuView: View {
     private var main: some View {
         VStack(alignment: .leading, spacing: 2) {
             UpdateBanner()
-            if dictation && voices {
-                MenuRow(icon: "paperplane.fill", tint: .cyan, title: "Голосовые из Telegram",
-                        detail: HotkeyMonitor.shared.voicesShortcut.title, opens: true, selected: side == .voices) {
-                    side = .voices
-                } hover: { side = .voices }
-            }
             if dictation {
                 MenuRow(icon: "clock.fill", tint: .orange, title: "История диктовок", opens: true, selected: side == .history) {
                     side = .history
@@ -245,7 +230,7 @@ private struct QuickMenuView: View {
 /// One row of the menu: highlighted under the pointer like a menu item. The parts of the app have
 /// the coloured tile they have in the settings (`SettingsTile`, smaller); quitting a plain glyph. Like a submenu, hovering
 /// switches the side column only when the pointer stays on the row (passing over "История" on the
-/// way to the voices column does not open the history).
+/// way to the clipboard column does not open the history).
 private struct MenuRow: View {
     let icon: String
     var tint: Color = .gray
@@ -348,7 +333,7 @@ private struct SwitchRow: View {
 }
 
 /// The history column: search as you type, newest first; a click copies. Laid out exactly like
-/// the voices column (`VoicesView`): search field, list of `SideRow`s, a footer line.
+/// the clipboard column (`ClipboardSide`): search field, list of `SideRow`s, a footer line.
 private struct HistorySide: View {
     let close: () -> Void
     @State private var search = ""
@@ -565,12 +550,12 @@ private final class ClipboardHoverPreview {
     }
 }
 
-/// One row of a side column, the same for dictations, voice messages and the clipboard: the date line with the
+/// One row of a side column, the same for dictations and the clipboard: the date line with the
 /// copy and delete buttons, the text under it. Highlighted under the pointer when a click does
 /// something (copies and closes the panel); the copy button copies and stays.
 struct SideRow<Content: View>: View {
     let meta: String
-    /// Nil while there is nothing to copy (a voice message still transcribed).
+    /// Nil while there is nothing to copy.
     let copy: (() -> Void)?
     /// Nil while it cannot be deleted.
     let delete: (() -> Void)?
@@ -633,8 +618,8 @@ struct AllHistoryButton: View {
     }
 }
 
-/// The line under a side column's list, the same in every column: "Вся история…" on the left (the
-/// voices add their status after it), the column's shortcut on the right.
+/// The line under a side column's list, the same in every column: "Вся история…" on the left,
+/// the column's shortcut on the right.
 struct SideFooter<Leading: View>: View {
     let shortcut: String
     @ViewBuilder let leading: Leading

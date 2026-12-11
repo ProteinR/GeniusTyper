@@ -22,8 +22,7 @@ lipo -info "$app/Contents/MacOS/Genius Typer" "$app/Contents/MacOS/GeniusTyperEn
 if [ -n "${GENIUSTYPER_SIGN_IDENTITY:-}" ]; then
   # A stable certificate: macOS ties Input Monitoring / Accessibility / the microphone to it, so
   # they survive updates, and the updater only installs a copy signed with the same certificate.
-  # Inside out (not --deep, which Apple deprecates): SQLCipher, the engine helper, then the app.
-  codesign --force -s "$GENIUSTYPER_SIGN_IDENTITY" "$app/Contents/Frameworks/SQLCipher.framework"
+  # Inside out (not --deep, which Apple deprecates): the engine helper, then the app.
   codesign --force -s "$GENIUSTYPER_SIGN_IDENTITY" -i com.dmemruk.GeniusTyperEngine "$app/Contents/MacOS/GeniusTyperEngine"
   codesign --force -s "$GENIUSTYPER_SIGN_IDENTITY" "$app"
   codesign --verify --deep --strict "$app"

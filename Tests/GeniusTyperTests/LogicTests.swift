@@ -565,7 +565,7 @@ final class ClipboardTests: XCTestCase {
     }
 
     func testTextSearchIgnoresYo() {
-        // The Telegram voices' search: dictated text has ё, a query is typed with е.
+        // The dictations' search: dictated text has ё, a query is typed with е.
         XCTAssertTrue(ClipboardRules.matches("Ещё увидимся завтра", query: "еще завтра", alternative: nil))
         XCTAssertFalse(ClipboardRules.matches("Ещё увидимся", query: "сегодня", alternative: nil))
         XCTAssertFalse(ClipboardRules.matches("Ещё увидимся", query: "  ", alternative: nil))

@@ -8,6 +8,15 @@ final class AudioRecorder {
 
     /// Loudness 0…1, about 12 times a second, on the main thread (for the indicator).
     var onLevel: ((Float) -> Void)?
+    /// Finer detail for the "Нити" style, on the main thread: each level's chunk in four parts
+    /// (~21 ms), each with its loudness and how much of it is hiss.
+    var onDetail: (([LevelDetail]) -> Void)?
+
+    struct LevelDetail: Equatable {
+        var level: Float
+        /// 0…1: how much of the sound is high-pitched noise ("с", "ш", "ф", "ц") rather than voice.
+        var hiss: Float
+    }
 
     private var engine: AVAudioEngine?
     private var converter: AVAudioConverter?
@@ -39,6 +48,11 @@ final class AudioRecorder {
         Log.info("Recording from \(Self.inputName) (\(Int(engine?.inputNode.outputFormat(forBus: 0).sampleRate ?? 0)) Hz, "
                  + "\(engine?.inputNode.outputFormat(forBus: 0).channelCount ?? 0) ch)", "audio")
         startWatchdog()
+    }
+
+    /// Everything recorded so far, while recording goes on (for the live preview).
+    func snapshot() -> [Float] {
+        lock.withLock { samples }
     }
 
     /// Stops and returns everything recorded.
@@ -164,6 +178,37 @@ final class AudioRecorder {
         if let onLevel {
             DispatchQueue.main.async { onLevel(level) }
         }
+        if let onDetail {
+            let details = Self.details(of: chunk)
+            DispatchQueue.main.async { onDetail(details) }
+        }
+    }
+
+    /// The chunk in four parts, each with its level and hiss.
+    static func details(of chunk: UnsafeBufferPointer<Float>) -> [LevelDetail] {
+        let size = max(1, chunk.count / 4)
+        return stride(from: 0, to: chunk.count, by: size).map { start in
+            let part = UnsafeBufferPointer(rebasing: chunk[start..<min(start + size, chunk.count)])
+            return LevelDetail(level: level(of: part), hiss: hiss(of: part))
+        }
+    }
+
+    /// How much of the sound is hiss: the energy of the sample-to-sample change against the
+    /// energy itself. A voice (mostly under 1 kHz at 16 kHz) changes little between samples
+    /// (ratio ~0.05–0.4); "с", "ш" (4–8 kHz) change a lot (1.5–3). Room noise is hiss too, so
+    /// the indicator counts it only in speech (`LevelScale.isSpeech`).
+    static func hiss(of part: UnsafeBufferPointer<Float>) -> Float {
+        guard part.count > 1 else { return 0 }
+        var energy: Float = 0, change: Float = 0
+        var previous = part[0]
+        for value in part {
+            energy += value * value
+            let step = value - previous
+            change += step * step
+            previous = value
+        }
+        guard energy > 1e-9 else { return 0 }
+        return max(0, min(1, (change / energy - 0.6) / 1.2))
     }
 
     /// 16 kHz samples per level: the tap takes 4096 frames of the 48 kHz microphone.

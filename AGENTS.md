@@ -24,8 +24,7 @@ used, and the app registers itself as a login item.
 ## Menu and settings (designed with the owner on 2026-10-26, from an interactive preview)
 
 - **Left click** (`QuickPanel.swift`): a short menu-like panel under the icon, built on show and
-  released on close. Rows only for parts that are on: "Голосовые из Telegram ›" (its column is
-  open at once when the voices are on, so they start transcribing), "История диктовок ›" (column
+  released on close. Rows only for parts that are on: "История диктовок ›" (column
   on hover, 0.3 s, like a submenu), "Буфер обмена ›" (`ClipboardSide`; "История буфера" until 0.22.1, asked 2026-10-28: the
   30 newest entries, a snapshot taken on opening and on each search, so copying, which moves an
   entry to the top, does not reorder it; search as in the history window; text in 3 lines,
@@ -38,7 +37,7 @@ used, and the app registers itself as a login item.
   (asked 2026-10-28: the margins differed): search field, rows of `SideRow` (date line with copy
   and delete, the text under it; a click copies and closes the panel), `SideFooter` (left:
   `AllHistoryButton` "Вся история…" in every column, opening the settings' История on that
-  column's tab, the voices' status after it; right: the shortcut; asked 2026-10-29); then
+  column's tab; right: the shortcut; asked 2026-10-29); then
   **"Исправлять текст"** (= not paused: one switch instead of Genius Switcher's separate "Пауза",
   which confused the owner next to "Автоисправление") and under it "в «app in front»"
   (`autoOffApps`); "Клавиши не видны: защищённый ввод" while macOS Secure Input is on
@@ -50,8 +49,7 @@ used, and the app registers itself as a login item.
   Настройки…, Проверить обновления…, Завершить.
 - **One look across the app** (0.22.2, asked 2026-11-20 after a mockup: the panel had stayed in the
   old style): every part has one symbol and colour everywhere, `SettingsTile` in the settings'
-  sidebar and rows, `MenuIcon` (the same tile at 20 pt) in the left-click panel: Голосовые из
-  Telegram `paperplane.fill` cyan (also the ⌃⌥V window's header), История диктовок `clock.fill`
+  sidebar and rows, `MenuIcon` (the same tile at 20 pt) in the left-click panel: История диктовок `clock.fill`
   orange, Буфер обмена `doc.on.clipboard.fill` teal, Исправлять текст `keyboard.fill` blue,
   Настройки `gearshape.fill` gray, Распознавание `bolt.fill` indigo; "Завершить" a plain glyph. One
   name per part ("Буфер обмена", not "История буфера"). The version is only under the settings'
@@ -68,9 +66,7 @@ used, and the app registers itself as a login item.
   **Диктовка is a list, not one long form**: the switch, then rows (`SettingsLinkRow`: tile, title,
   one-line summary, chevron) Распознавание, Клавиша, Запись и вставка, Индикатор, История диктовок,
   each opening its own page (`DictationSubpage`, kept in `SettingsWindow.Navigation.dictationSub`;
-  "‹ Диктовка" or Esc goes back, `SubpageHeader`), so nothing unfolds in place. "Голосовые из
-  Telegram" is one row with its switch; its page opens only while the voices are on (asked: the
-  options took room while off).
+  "‹ Диктовка" or Esc goes back, `SubpageHeader`), so nothing unfolds in place.
   **The rule**: Раскладка, Буфер обмена and Диктовка each start with their own switch
   (`ModuleSwitch`), everything under it is grey and inactive while it is off (`.active(_:)`). The
   sidebar had green dots for the parts that are on; removed 2026-10-29, the owner found them
@@ -187,8 +183,7 @@ used, and the app registers itself as a login item.
 ## Dictation (was Diktant)
 
 Off by default on a fresh install (`Prefs.dictationEnabled`, the Диктовка switch): off = no key
-tap, no hot keys, no microphone, the model unloaded (`Dictation.setEnabled`). "Голосовые из
-Telegram" has its own switch (`voicesEnabled`) inside it, off on a fresh install since 0.21.1 (asked 2026-11-13: it reads another app's data, which macOS asks about; off = no panel row, no ⌃⌥V, Telegram's folder never read); `Prefs.register` keeps it on once for whoever already has `voice-texts.json`. **ё in dictated text** (`dictationYo`,
+tap, no hot keys, no microphone, the model unloaded (`Dictation.setEnabled`). **ё in dictated text** (`dictationYo`,
 on by default): `Yoficator.restoreText` runs over the transcript before pasting (Parakeet nearly
 always writes е). Its hot keys and Genius Typer's clipboard hot key are Carbon hot keys with their
 own handlers on the same target: each handler takes only its own signature ("DKTY" / "GSKY") and
@@ -256,8 +251,7 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   или лимит"), its `gpt-live-transcribe` / `gpt-realtime-whisper` are filtered out (socket only);
   Anthropic has no `/audio/transcriptions` and its Messages take only PDF documents.
 - **The model runs in a helper process** `Contents/MacOS/GeniusTyperEngine` (`GeniusTyperEngine/main.swift`;
-  only it links FluidAudio and SQLCipher; second argument `v3` or `ultra`; `senders` mode for
-  Telegram). Genius Typer starts it when recording starts (the model loads in ~0.2 s
+  only it links FluidAudio; second argument `v3` or `ultra`). Genius Typer starts it when recording starts (the model loads in ~0.2 s
   while the user speaks), sends samples over stdin, reads JSON lines from stdout, and closes its
   stdin after `Prefs.unloadAfterMinutes` (default 5; 1/5/15/60/never) without dictation, so it
   exits. Why: loading the model in-process left ~30 MB of fragmented malloc memory that
@@ -355,9 +349,31 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   two views, one picked at random per dictation — front (crop 854:467:0:13; slow 1.0–4.0 s, fast
   4.3–6.3 s) and side (crop 690:460:110:20; slow 6.7–8.9 s, fast 11.55–13.9 s). Each starts slow
   and switches to the fast loop after 3 s of speech; a pause over 1.5 s starts slow again.
-- **История** in the settings (`HistoryPage`) has three tabs (`Segments`, `historyKind`, asked
-  2026-10-28, the clipboard added 2026-10-29): "Диктовки", "Голосовые из Telegram" (the stored
-  texts, `storedTexts()`) and "Буфер обмена" (a snapshot of `ClipboardStore.items`, thumbnails for
+- **Words on the fly** (`LiveText.swift`, 0.25.0, asked 2026-12-11 "as in Telegram on the
+  iPhone"; Диктовка → Индикатор → "Показывать слова на лету", `liveText`, on by default): while
+  recording, `Dictation.previewLoop` sends everything recorded so far (`AudioRecorder.snapshot`)
+  to the local helper every ~0.6 s (then twice as long as the last preview took, so a long
+  dictation never keeps it busy), `EngineStore.preview` (local Ultra only: nothing with a cloud
+  engine), and a dark card (320 pt, the pill's colours, 12 pt corners) above the pill shows the
+  last two lines, older ones scroll up under a faded top; it stays during "Распознаю…". Words a
+  new preview keeps (`LiveWords.kept`: same word ignoring case, punctuation and ё) stay put,
+  their text updated; the rest fade out in 0.15 s. New words are written letter by letter, each letter born split into
+  colours that converge (**Призма по буквам**, chosen by the owner on 2026-12-11 from web mockups,
+  `docs/mockups/live-text-prism.html` № 4, kept with `live-text-refraction.html`; tried in the
+  app and dropped the same day: the whole-word prism, a prism wave and Telegram's blur; rejected
+  earlier: liquid glass on the card, an iOS-style magnifier lens, a letter-sized glass drop).
+  Letters come at ~22 a second, faster when the speech is ahead; each starts with red and blue
+  10 pt apart (a quarter of it vertically) and converges in 0.25 s. Every new word is blue for 1 s,
+  then white over 0.6 s; "Распознаю…" turns them white and shows letters still to come
+  (`settle`). A letter coming in is three `CATextLayer`s (its red, green and blue,
+  `compositingFilter` screen) moved apart and back by the render server; when a word's letters
+  are in, it becomes one layer again (`settleAll`). Nothing is redrawn by the app. Only a preview: the text pasted is the transcription of
+  the whole recording. The window shadow is off while the card is shown (it would keep one
+  frame's shape). The demo ("Показать") shows made-up words (`Indicator.demoText`). Preview
+  requests share the helper with the final one: the helper answers in order and `LineReader`
+  reads its lines on one serial queue, so an answer never goes to the wrong request.
+- **История** in the settings (`HistoryPage`) has two tabs (`Segments`, `historyKind`, asked
+  2026-10-28, the clipboard added 2026-10-29): "Диктовки" and "Буфер обмена" (a snapshot of `ClipboardStore.items`, thumbnails for
   images; pasting and the preview stay in the ⇧⌘C window). Each tab is laid out the same: an "off"
   line with "Включить…" while its part is off, search, `HistoryRow`s (click unfolds, copy, delete,
   the date line on one line), `HistoryFooter`: count · size on the left, "Хранить: …" and
@@ -369,58 +385,17 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   only (no audio), forever: date, text, words, duration, app, model. Paged from disk, Cyrillic
   case-insensitive search (`lower_ru`), copy, delete. The left-click panel's column: a click on a
   row copies and closes the panel, the copy button beside it copies and stays (2026-10-27), the
-  bin deletes it (2026-10-28). The voices' rows do the same (their text is no longer selectable).
+  bin deletes it (2026-10-28).
 - **Statistics**: week / month / all time: words, dictations, words per minute, time saved (typing
   at 45 wpm minus speaking time — TypeWhisper's figure), words per day, by app, by model; all
   totals computed by SQLite.
-- **Telegram voice messages** (`TelegramVoices`, `VoiceTranscripts`, `VoicePanel`; asked
-  2026-10-26): ⌃⌥V (changeable in Основное; a Carbon hot key with id 2, same handler as the
-  dictation combination) opens a popup with the 3 newest voice messages (the left-click panel shows the same list) from the official Telegram app's cache
-  (`~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram/stable/account-*/postbox/media`,
-  files without extension; voice = Ogg Opus, checked by the "OggS"/"OpusHead" header, decoded by
-  `AVAudioFile`; Telegram downloads into `<name>_partial` and, once complete, `<name>` is a hard link
-  to it with both kept, so a `<name>` next to a different `_partial` file is still downloading).
-  More, 3 at a time: scrolling down past the end, ↓ at the end, or the "Ещё 3" button (the folder
-  listing, plain `lstat` over ~10 000 files in ~0.2 s — FileManager resource values took 3 s — is
-  read once per opening and paged). **Stored texts first** (asked 2026-10-26): opening shows at
-  once the texts kept in `~/Library/Application Support/GeniusTyper/dictation/voice-texts.json`
-  (`VoiceText`: path, file date, duration, text, when transcribed) for the last
-  `Prefs.voicesKeepDays` (Диктовка → "Хранить расшифровки": 1/3/7/30 days or "Всегда" = 0, default
-  7; kept by the message date or by when it was transcribed; under it how many are stored and the
-  size of the file), newest first, also after the file left Telegram's
-  cache; meanwhile `TelegramVoices.scan` looks for voice messages of those days
-  (`Prefs.voicesScanDays`: the last 7 when kept forever, not the whole cache) not stored yet
-  (non-voice files are remembered for the run, so their headers are read once), they join the list
-  in their place and are transcribed newest first. A quiet status under the list: "Проверяю новые
-  голосовые…" → "Расшифровываю: N" → "Все голосовые расшифрованы". Older ones on request, 3 at a
-  time, as above. **Search** (asked 2026-10-28): the field on top filters the texts in the
-  list (every word of the query, case-insensitive, е finds ё, a query in the wrong layout too:
-  `ClipboardRules.matches`, as in the clipboard history); "more" is off while searching. One stored text per file **path** (the id of the document is in the name):
-  Telegram sometimes touches a file again, and keying by path + date transcribed it twice
-  (2026-10-27; duplicates are merged on load, `VoiceText.unique`). The bin beside the copy button
-  deletes a text (not while it is transcribed); the file stays remembered as `deleted` without
-  text, so it is not transcribed again. The list scrolls to a new page only after "more" (scrolling
-  on every new item jumped to the bottom when new voices were found on opening). The format before
-  0.13.0 (`key` + `text`) is read and converted. Nothing goes into the dictation history or statistics (the owner wants only own dictation there). The list is still the newest files (the chat is known only after the
-  helper read it), so the owner keeps voice auto-download on for private chats only (Telegram →
-  Data and Storage). Video
-  circles (mp4) are not included. **Sender** (asked 2026-10-29; `voicesSenders`, on by default,
-  "Показывать отправителя" in Диктовка): `GeniusTyperEngine senders <file>…` opens Telegram's
-  SQLCipher database (`postbox/db/db_sqlite`, read-only, next to the running Telegram) and prints
-  who sent each file; the app runs it after each scan and "more" for the items with no sender
-  (also stored ones from before 0.19.0) and keeps the result in `VoiceText.sender`. The row's date
-  line starts with it ("Анна", "Вы → Анна", "Иван · Семья", "… · переслано от …"), search matches
-  it too. The key: `stable/.tempkeyEncrypted`, AES with SHA-512 of "no-matter-key" (no passcode in
-  Telegram; with one, no names). Format in `TelegramPostbox.swift` (tables t6 media → t7 message →
-  t2 peer, from Telegram-iOS `submodules/Postbox`; shared with the helper, tested on made-up bytes);
-  a media forwarded to several chats is stored on its own and found by one pass over the messages
-  (~0.4 s), the newest wins; a name equal to the chat's (a channel's post, a channel's auto-forward
-  to its chat) is not repeated. On 2026-10-29: 56 of the 65 cached voices found in ~0.9 s (16 of
-  them have ".mp3"/".ogg" in the file name); the other 9 are old files whose messages are no longer in the database. SQLCipher (SQLCipher.swift 4.20.0, a 3 MB
-  dynamic framework in `Contents/Frameworks`, copied by a post-build script) is linked only into
-  the helper: it has its own sqlite3, the app uses the system SQLite for the history.
-  `-voicesRoot <folder>` points it at a test folder; `--voices`
-  opens the popup at launch. The owner declined importing TypeWhisper's history (2026-10-26).
+- **Telegram voice messages** were transcribed from the official Telegram app's cache (⌃⌥V, with
+  the sender read from Telegram's SQLCipher database by the helper) from 0.13.0; **removed on
+  2026-12-11** at the owner's request: Telegram now transcribes voice messages itself, with its
+  own model inside the app. Gone with it: `TelegramVoices`, `VoiceTranscripts`, `VoicePanel`,
+  `TelegramPostbox`, the helper's `senders` mode, SQLCipher, the `voices*` settings (left unused
+  in old defaults) and `voice-texts.json` (left on disk where it was, never read). The owner
+  declined importing TypeWhisper's history (2026-10-26).
 - **App language**: architecture only. Strings go through `String(localized:)` /
   `LocalizedStringKey`; `Localizable.xcstrings` (source ru) is still empty: Xcode fills it with the
   strings when the project is built in the IDE (xcodebuild does not). To add English,
@@ -444,7 +419,7 @@ Charts / `Canvas` / system `Toggle` (`LightSwitchStyle`), plain-shape bars, `Men
 `sizingOptions` off; `Memory.giveBackSoon()` after windows and dictations.
 
 Dictation checks: - `scripts/test.sh` also runs these unit tests (hybrid key, shortcuts, word count, history and statistics, WAV,
-  Telegram voice lookup with `Tests/GeniusTyperTests/Fixtures/voice.ogg`, synthesized speech).
+  synthesized speech).
 - `--transcribe-file <audio>`: transcribes a file with the current engine twice, logs text, time,
   footprint of the app and the helper (`say -v Milena -o ru.aiff "…"` for Russian speech).
 - `--indicator-test`: the pill in each level style, then with each animation, 12 s each (speech at
@@ -511,8 +486,8 @@ Both delete `build/` when done (~300 MB of intermediates and caches); `KEEP_BUIL
 iterating. **When finished, leave no extra copies or caches behind**: only
 `~/Applications/Genius Typer.app` (`mdfind "kMDItemCFBundleIdentifier == 'com.dmemruk.GeniusTyper'"`
 shows one result), no `build/`, no DerivedData, and delete test screenshots (they show the clipboard).
-Launch arguments for screenshots: `--open-settings [general|typing|clipboard|dictation|history|statistics] [recognition|key|recording|indicator|history|voices]`,
-`--menu [voices|history|clipboard]` (a running instance ignores them: quit it first).
+Launch arguments for screenshots: `--open-settings [general|typing|clipboard|dictation|history|statistics] [recognition|key|recording|indicator|history]`,
+`--menu [history|clipboard]` (a running instance ignores them: quit it first).
 
 ## Menu bar icon
 
@@ -542,13 +517,13 @@ permission). Основное → Обновления (`UpdateSettings`): check
 "Проверить сейчас" (also "Проверить обновления…" in the right-click menu), which clears skip and
 snooze for the found version. Install: `.zip` next to the app, SHA-256 against the asset's GitHub
 `digest`, bundle id, version, newer, designated requirement of the running copy with nested code
-(the engine helper and SQLCipher), wait for a dictation in progress to finish, swap in place, quit
+(the engine helper), wait for a dictation in progress to finish, swap in place, quit
 (Caps Lock given back), a shell reopens it. Only a copy signed "Genius Typer Release Signing"
 self-updates; `install.sh` builds (local certificate) say to update the way they were built.
 
 Releases: `.github/workflows/release.yml` on a tag `vX.Y.Z` (= `MARKETING_VERSION`) or by hand
 (Actions → Release → Run workflow): `scripts/test.sh`, then `scripts/make-release.sh` (universal
-arm64 + x86_64, signed inside out: SQLCipher, `GeniusTyperEngine`, the app, not `--deep`;
+arm64 + x86_64, signed inside out: `GeniusTyperEngine`, the app, not `--deep`;
 `GeniusTyper-X.Y.Z.dmg` + `.zip` + `SHA256SUMS`), signed with the secrets `GENIUSTYPER_CERT_P12`
 (base64 .p12) and `GENIUSTYPER_CERT_PASSWORD`; notes = commits since the previous tag +
 `.github/release-notes.md`. `.github/workflows/ci.yml` runs the tests on every push to main and

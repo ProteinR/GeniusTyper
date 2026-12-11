@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Призма и капля — появление слов</title>
+<style>
+  body { margin: 0; padding: 28px 32px 48px; font: 14px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; background: #e9eaee; color: #1d1d1f; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { margin: 0 0 18px; color: #6b6c72; max-width: 860px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+  .tile { background: #f7f7f9; border-radius: 14px; padding: 14px 16px 16px; }
+  .name { font-weight: 600; font-size: 15px; }
+  .num { display: inline-block; width: 22px; height: 22px; border-radius: 11px; background: #0a84ff; color: white; text-align: center; line-height: 22px; font-size: 12px; margin-right: 8px; }
+  .liked .num { background: #30b45a; }
+  .desc { color: #6b6c72; font-size: 12.5px; margin: 4px 0 12px; min-height: 34px; }
+  .stage { position: relative; height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #3a4a5e, #6a5a7a 40%, #b07a6a 75%, #d8b27a); }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+  .stage .card { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); width: 320px; height: 50px; }
+  .pill { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 164px; height: 38px; border-radius: 19px; background: rgba(23,23,23,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .pill i { position: absolute; left: 14px; top: 15px; width: 8px; height: 8px; border-radius: 4px; background: #ff453a; }
+  .pill canvas { position: absolute; left: 30px; top: 4px; width: 120px; height: 30px; }
+  .bar { display: flex; gap: 14px; align-items: center; margin: 0 0 18px; }
+  button { font: inherit; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: white; cursor: pointer; }
+  label { display: flex; gap: 6px; align-items: center; }
+  #fps { font: 12px ui-monospace, monospace; color: #6b6c72; }
+</style>
+</head>
+<body>
+<h1>Призма и стеклянная капля — появление слов</h1>
+<p class="lead">В основе понравившаяся «Призма» (№ 1, зелёная). Остальные — она же по буквам и с каплей, преломление сильнее.
+Плашка и пилюля как в приложении, в реальном размере. Всё рисует один WebGL, 60 кадров в секунду (счётчик справа).</p>
+<div class="bar">
+  <button id="restart">С начала</button>
+  <label><input type="checkbox" id="slow"> Замедлить в 3 раза</label>
+  <label><input type="checkbox" id="blue" checked> Новые слова синие, потом белые</label>
+  <span id="fps"></span>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+// kind: "word" = the whole word arrives at once; "letters" = letter by letter, left to right.
+// prism: how far the colours start apart (pt) and how they converge; drop: a glass drop at the writing edge.
+const VARIANTS = [
+  { name: "Призма (понравилась)", liked: true, kind: "word", desc: "Как было: слово приходит разложенным на цвета, цвета сходятся, сверху лёгкая линза.",
+    prism: { off: 7, dur: 0.6, zoom: 1.2 } },
+  { name: "Призма сильнее", kind: "word", desc: "То же, но цвета расходятся вдвое дальше и сходятся дольше, линза заметнее.",
+    prism: { off: 13, dur: 0.9, zoom: 1.35 } },
+  { name: "Призма волной", kind: "word", desc: "Слово приходит целиком, а цвета сходятся по буквам слева направо, волной.",
+    wave: { off: 10, speed: 160, trail: 36 } },
+  { name: "Призма по буквам", kind: "letters", desc: "Буквы проявляются слева направо, каждая рождается разложенной на цвета и собирается за 2–3 буквы.",
+    wave: { off: 10, trail: 30 } },
+  { name: "Призма + капля", kind: "letters", desc: "Впереди едет стеклянная капля с сильным преломлением, за ней буквы собираются из цветов.",
+    wave: { off: 9, trail: 30 }, drop: { r: 10, zoom: 1.7, edge: 1.6, pow: 3, chroma: 1.2, rim: 0.9, shade: 0.5 } },
+  { name: "Сильная капля", kind: "letters", desc: "Только капля, но мощная: сильно увеличивает и загибает буквы вокруг, густая радуга по краю.",
+    drop: { r: 11, zoom: 1.9, edge: 1.9, pow: 3, chroma: 1.4, rim: 1.0, shade: 0.6 } },
+];
+
+const PHRASE = "Как работает диктовка? Вот с таким эффектом стекло преломляет новые слова прямо во время речи, а потом отпускает их чёткими".split(" ");
+const W = 320, H = 50, PADX = 14, PADY = 7, LH = 18, FONT = "500 13px -apple-system, BlinkMacSystemFont, sans-serif";
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+const N = VARIANTS.length;
+
+// ---------- Text, shared ----------
+const measure = document.createElement("canvas").getContext("2d");
+measure.font = FONT;
+const SPACE = measure.measureText(" ").width;
+let words = [], scroll = 0, clock = 0, next = 0.8, pauseUntil = 0, index = 0;
+let reveal = 0, revealV = 0, lastMove = -10;
+
+function layout() {
+  let x = 0, line = 0;
+  for (const w of words) {
+    if (x > 0 && x + w.w > W - 2 * PADX) { line++; x = 0; }
+    w.lx = x; w.line = line; x += w.w + SPACE;
+  }
+  scroll = Math.max(0, line - 1) * LH;
+  for (const w of words) { w.x = PADX + w.lx; w.y = PADY + w.line * LH - scroll; }
+}
+function addWord() {
+  const text = PHRASE[index++];
+  const prev = words[words.length - 1];
+  const w = { text, w: Math.ceil(measure.measureText(text).width) + 1, born: clock };
+  w.f0 = prev ? prev.f1 + SPACE : 0; w.f1 = w.f0 + w.w;
+  words.push(w); layout();
+}
+function restart() { words = []; scroll = 0; index = 0; next = clock + 0.8; pauseUntil = 0; reveal = 0; revealV = 0; }
+function tickText() {
+  if (clock < pauseUntil || clock < next) return;
+  if (index >= PHRASE.length) { restart(); pauseUntil = clock + 1.0; return; }
+  addWord();
+  if (index % 7 === 0) pauseUntil = clock + 1.5;
+  if (index >= PHRASE.length) pauseUntil = clock + 2.6;
+  next = clock + 0.42 * (0.7 + Math.random() * 0.6);
+}
+// The writing edge: eases its speed (never jumps), slows down into the end of the text.
+function tickReveal(dt) {
+  const target = words.length ? words[words.length - 1].f1 : 0;
+  const gap = target - reveal;
+  const want = gap > 0.3 ? Math.min(Math.min(420, 140 + 3.5 * gap), gap * 9) : 0;
+  revealV += (want - revealV) * Math.min(1, dt * 10);
+  reveal = Math.min(target, reveal + revealV * dt);
+  if (gap > 0.5) lastMove = clock;
+}
+function flowPos(f) {
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (f <= w.f1 + SPACE || i === words.length - 1)
+      return { x: w.x + Math.max(0, Math.min(f - w.f0, w.w + (i === words.length - 1 ? 0 : SPACE))), y: w.y + LH / 2, line: w.line };
+  }
+  return { x: PADX, y: PADY + LH / 2, line: 0 };
+}
+
+// ---------- Sources: whole words, and letters up to the edge ----------
+const BLUE = [107, 176, 255], WHITE = [242, 242, 242];
+function makeSource() { const c = document.createElement("canvas"); c.width = W * dpr; c.height = H * dpr; return c; }
+const srcWords = makeSource(), srcLetters = makeSource();
+function drawSource(canvas, letters) {
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.beginPath(); g.roundRect(0.5, 0.5, W - 1, H - 1, 12);
+  g.fillStyle = "rgba(23,23,23,0.96)"; g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.12)"; g.lineWidth = 1; g.stroke();
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  g.font = FONT; g.textBaseline = "middle";
+  const blueOn = document.getElementById("blue").checked;
+  for (const w of words) {
+    if (letters && reveal <= w.f0) continue;
+    if (letters && w.shownAt === undefined) w.shownAt = clock;
+    const age = clock - (letters ? w.shownAt : w.born);
+    let c = WHITE;
+    if (blueOn) { const t = Math.min(1, Math.max(0, (age - 1) / 0.6)); c = BLUE.map((b, i) => b + (WHITE[i] - b) * t); }
+    g.globalAlpha = letters ? 1 : Math.min(1, age / 0.12);
+    if (w.y < PADY - 1) g.globalAlpha *= Math.max(0, (w.y + LH - 4) / (PADY + 2));
+    g.fillStyle = `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+    if (letters && reveal < w.f1) {
+      g.save(); g.beginPath(); g.rect(w.x - 2, w.y - 4, reveal - w.f0 + 2, LH + 8); g.clip();
+      g.fillText(w.text, w.x, w.y + LH / 2 + 0.5); g.restore();
+    } else g.fillText(w.text, w.x, w.y + LH / 2 + 0.5);
+  }
+  g.restore();
+}
+
+// ---------- One WebGL canvas renders every card, then each is copied to its tile ----------
+const glc = document.createElement("canvas");
+glc.id = "gl";
+document.body.appendChild(glc);
+function sizeGL() { glc.width = innerWidth * dpr; glc.height = innerHeight * dpr; }
+sizeGL(); addEventListener("resize", sizeGL);
+const gl = glc.getContext("webgl", { premultipliedAlpha: false, alpha: true });
+const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `
+precision highp float;
+uniform sampler2D tex;
+uniform vec2 res; uniform float dpr; uniform vec2 origin;
+uniform vec2 c; uniform vec2 hs;             // drop centre and half size (pt); hs.x = 0 → no drop
+uniform float zoom, edge, pw, chroma, rim, shade, presence;
+uniform vec4 prism;                          // word prism: offset, lens zoom, -, presence
+uniform vec4 prect;                          // word prism rect
+uniform vec4 wave;                           // colours converging behind an edge: edgeX, lineY, offset, trail
+uniform vec4 wrect;                          // where the wave applies
+
+vec4 at(vec2 pt) {
+  vec2 uv = pt * dpr / res;
+  if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return vec4(0.);
+  return texture2D(tex, uv);
+}
+// The colours apart: red one way, blue the other, by how fresh the letter is.
+float spread(vec2 p) {
+  float s = 0.;
+  if (wave.z > 0. && abs(p.y - wave.y) < 11. && p.x > wrect.x - 4. && p.x < wrect.z + 4.) {
+    float d = wave.x - p.x;
+    s = d < 0. ? wrect.y : pow(clamp(1. - d / wave.w, 0., 1.), 2.);
+    s *= wave.z;
+  }
+  return s;
+}
+float ch(vec2 p, int k) {
+  float s = spread(p);
+  if (k == 0) return at(p + vec2(s, -s * 0.25)).r;
+  if (k == 1) return at(p).g;
+  return at(p - vec2(s, -s * 0.25)).b;
+}
+void main() {
+  vec2 fc = gl_FragCoord.xy - origin;
+  vec2 pt = vec2(fc.x, res.y - fc.y) / dpr;
+  vec4 base = at(pt);
+  vec3 col = vec3(ch(pt, 0), ch(pt, 1), ch(pt, 2));
+  // The word prism (variant 1): a soft lens and colours apart inside the new word's box.
+  if (prism.w > 0.001 && pt.x > prect.x - 10. && pt.x < prect.z + 10. && pt.y > prect.y - 6. && pt.y < prect.w + 6.) {
+    vec2 cc = (prect.xy + prect.zw) * 0.5, h = vec2((prect.z - prect.x) * 0.5 + 8., 12.);
+    vec2 q = pt - cc; float r = length(q / h);
+    float z = mix(1., prism.y, prism.w * (1. - smoothstep(0.6, 1., r)));
+    vec2 p0 = cc + q / z; float off = prism.x * prism.w;
+    col = vec3(at(p0 + vec2(off, -off * 0.25)).r, at(p0).g, at(p0 - vec2(off, -off * 0.25)).b);
+  }
+  // The drop.
+  if (hs.x > 0. && presence > 0.001) {
+    float R = hs.y, fl = max(0., hs.x - R);
+    vec2 q = pt - c;
+    float ax = max(0., abs(q.x) - fl) * sign(q.x);
+    vec2 v = vec2(ax, q.y); float d = length(v); float r = d / R;
+    if (r < 1. + 1. / (R * dpr)) {
+      vec2 dir = d > 0.0001 ? v / d : vec2(0.);
+      vec2 axis = vec2(pt.x - ax, c.y);
+      float z = mix(1., zoom, presence), e = edge * presence;
+      vec3 g;
+      for (int k = 0; k < 3; k++) {
+        float kk = (float(k) - 1.) * chroma * 0.22;
+        float s = r / z + e * pow(r, pw) * (1. + kk);
+        float v2 = ch(axis + dir * s * R, k);
+        if (k == 0) g.r = v2; else if (k == 1) g.g = v2; else g.b = v2;
+      }
+      g = mix(g, vec3(1.), 0.04 * presence);
+      float top = clamp(-dir.y, 0., 1.) * smoothstep(0.35, 1., r);
+      g *= 1. - shade * 0.55 * top * presence;
+      float ring = smoothstep(0.78, 0.96, r) * (1. - smoothstep(0.96, 1., r));
+      float light = 0.55 + 0.45 * max(-dir.y, 0.) + 0.3 * max(dir.y * 0.7 + dir.x * 0.3, 0.);
+      g += vec3(ring * rim * light * 0.8 * presence);
+      float aa = clamp((1. - r) * R * dpr + 0.5, 0., 1.);
+      col = mix(col, g, aa);
+      base.a = max(base.a, aa);
+    }
+  }
+  gl_FragColor = vec4(col, base.a);
+}`;
+function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const ploc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(ploc); gl.vertexAttribPointer(ploc, 2, gl.FLOAT, false, 0, 0);
+function texture() { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+const texWords = texture(), texLetters = texture();
+const U = {}; for (const n of ["origin", "res", "dpr", "c", "hs", "zoom", "edge", "pw", "chroma", "rim", "shade", "presence", "prism", "prect", "wave", "wrect"]) U[n] = gl.getUniformLocation(prog, n);
+
+// ---------- Tiles ----------
+const tiles = VARIANTS.map((v, i) => {
+  const el = document.createElement("div");
+  el.className = "tile" + (v.liked ? " liked" : "");
+  el.innerHTML = `<div class="name"><span class="num">${i + 1}</span>${v.name}</div><div class="desc">${v.desc}</div>
+    <div class="stage"><div class="card"></div><div class="pill"><i></i><canvas></canvas></div></div>`;
+  document.getElementById("grid").appendChild(el);
+  const card = el.querySelector(".card");
+  const line = el.querySelector(".pill canvas"); line.width = 120 * dpr; line.height = 30 * dpr;
+  return { v, card, line: line.getContext("2d"), presence: 0, amp: 0, phase: i };
+});
+
+function render(t, dt) {
+  const v = t.v, letters = v.kind === "letters";
+  const r = t.card.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const ox = Math.round(r.left * dpr), oy = Math.round((innerHeight - r.bottom) * dpr);
+  gl.viewport(ox, oy, W * dpr, H * dpr);
+  gl.uniform2f(U.origin, ox, oy);
+  gl.bindTexture(gl.TEXTURE_2D, letters ? texLetters : texWords);
+  gl.uniform2f(U.res, W * dpr, H * dpr); gl.uniform1f(U.dpr, dpr);
+  let prism = [0, 1, 0, 0], prect = [0, 0, 0, 0], wave = [0, 0, 0, 1], wrect = [0, 0, 0, 0];
+  const last = words[words.length - 1];
+  if (v.prism && last) {
+    const tt = (clock - last.born) / v.prism.dur;
+    if (tt < 1) { prism = [v.prism.off, v.prism.zoom, 0, Math.pow(1 - tt, 2)]; prect = [last.x, last.y, last.x + last.w, last.y + LH]; }
+  }
+  if (v.wave && last) {
+    if (letters) {
+      const pos = flowPos(reveal);
+      wave = [pos.x, pos.y, v.wave.off, v.wave.trail];
+      wrect = [0, 0, W, H]; // y = 0: nothing ahead of the edge (the letters are not there yet)
+    } else {
+      // The edge runs over the newest word; the one before may still be converging.
+      const edgeX = last.x + (clock - last.born) * v.wave.speed - 4;
+      if (edgeX < last.x + last.w + v.wave.trail) { wave = [edgeX, last.y + LH / 2, v.wave.off, v.wave.trail]; wrect = [last.x, 1, last.x + last.w, H]; } // y = 1: ahead of the edge still apart
+    }
+  }
+  gl.uniform4f(U.prism, ...prism); gl.uniform4f(U.prect, ...prect); gl.uniform4f(U.wave, ...wave); gl.uniform4f(U.wrect, ...wrect);
+  if (v.drop && words.length) {
+    const want = clock - lastMove > 0.5 ? 0 : 1;
+    t.presence += (want - t.presence) * Math.min(1, dt / (want > t.presence ? 0.08 : 0.3));
+    const pos = flowPos(reveal), p = v.drop, grow = 0.6 + 0.4 * t.presence;
+    gl.uniform2f(U.c, pos.x, pos.y); gl.uniform2f(U.hs, p.r * grow, p.r * grow);
+    gl.uniform1f(U.zoom, p.zoom); gl.uniform1f(U.edge, p.edge); gl.uniform1f(U.pw, p.pow); gl.uniform1f(U.chroma, p.chroma);
+    gl.uniform1f(U.rim, p.rim); gl.uniform1f(U.shade, p.shade); gl.uniform1f(U.presence, t.presence);
+  } else { gl.uniform2f(U.hs, 0, 0); gl.uniform1f(U.presence, 0); }
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function drawLevel(t, talking) {
+  const g = t.line;
+  t.amp += ((talking ? 0.35 + Math.random() * 0.65 : 0.05) - t.amp) * 0.15;
+  t.phase += 0.12;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, 120, 30);
+  g.strokeStyle = "#f2f2f2"; g.lineWidth = 1.6;
+  for (const k of [1, -1]) {
+    g.beginPath();
+    for (let i = 0; i <= 48; i++) { const u = i / 48; const y = 15 + k * Math.sin(u * 4 * Math.PI + t.phase) * t.amp * 12 * Math.sin(u * Math.PI); i ? g.lineTo(u * 120, y) : g.moveTo(0, y); }
+    g.stroke();
+  }
+}
+
+let lastT = performance.now(), frames = 0, fpsT = lastT;
+function loop(now) {
+  const slow = document.getElementById("slow").checked ? 3 : 1;
+  const dt = Math.min(0.05, (now - lastT) / 1000) / slow;
+  lastT = now; clock += dt;
+  tickText(); tickReveal(dt);
+  drawSource(srcWords, false); drawSource(srcLetters, true);
+  gl.bindTexture(gl.TEXTURE_2D, texWords); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcWords);
+  gl.bindTexture(gl.TEXTURE_2D, texLetters); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcLetters);
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const talking = clock >= pauseUntil && index < PHRASE.length;
+  for (const t of tiles) { render(t, dt); drawLevel(t, talking); }
+  frames++;
+  if (now - fpsT > 500) { document.getElementById("fps").textContent = Math.round(frames * 1000 / (now - fpsT)) + " FPS"; frames = 0; fpsT = now; }
+  requestAnimationFrame(loop);
+}
+document.getElementById("restart").onclick = restart;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

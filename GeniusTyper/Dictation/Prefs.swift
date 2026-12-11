@@ -5,21 +5,11 @@ enum Prefs {
     private static let defaults = UserDefaults.standard
 
     static func register() {
-        // Telegram voices are off on a fresh install since 0.21.1: they read another app's data,
-        // which macOS asks about. Who already has transcribed voices relied on the old default
-        // (on), so it is written down for them once.
-        if defaults.object(forKey: "voicesEnabled") == nil,
-           FileManager.default.fileExists(atPath: VoiceTranscripts.storeURL.path) {
-            defaults.set(true, forKey: "voicesEnabled")
-            Log.info("Telegram voices kept on (voice texts exist; the default is now off)", "voices")
-        }
         defaults.register(defaults: [
             "dictationEnabled": false,
-            "voicesEnabled": false,
-            "voicesKeepDays": 7,
             "dictationKeepDays": 0,
-            "voicesSenders": true,
             "dictationYo": true,
+            "liveText": true,
             "dictationSounds": true,
             "escCancels": true,
             "unloadAfterMinutes": 5,
@@ -33,18 +23,6 @@ enum Prefs {
         set { defaults.set(newValue, forKey: "dictationEnabled") }
     }
 
-    /// "Голосовые из Telegram" (inside dictation): the hot key and the panel's voices column.
-    static var voicesEnabled: Bool {
-        get { defaults.bool(forKey: "voicesEnabled") }
-        set { defaults.set(newValue, forKey: "voicesEnabled") }
-    }
-
-    /// Texts of Telegram voice messages are kept and shown for this many days; 0 = forever.
-    static var voicesKeepDays: Int {
-        get { max(0, defaults.integer(forKey: "voicesKeepDays")) }
-        set { defaults.set(newValue, forKey: "voicesKeepDays") }
-    }
-
     /// Dictations are kept in the history for this many days; 0 = forever (the default). The
     /// statistics are computed from the history, so older dictations leave them too.
     static var dictationKeepDays: Int {
@@ -52,22 +30,16 @@ enum Prefs {
         set { defaults.set(newValue, forKey: "dictationKeepDays") }
     }
 
-    /// Who sent a voice message, read from Telegram's database (`TelegramPostbox`).
-    static var voicesSenders: Bool {
-        get { defaults.bool(forKey: "voicesSenders") }
-        set { defaults.set(newValue, forKey: "voicesSenders") }
-    }
-
-    /// Voice messages of these days not transcribed yet are transcribed on opening: the days kept,
-    /// or the last 7 when kept forever (not every voice message still in Telegram's cache).
-    static var voicesScanDays: Int {
-        voicesKeepDays == 0 ? 7 : voicesKeepDays
-    }
-
     /// ё in dictated text ("еще" → "ещё"): Parakeet nearly always writes е.
     static var dictationYo: Bool {
         get { defaults.bool(forKey: "dictationYo") }
         set { defaults.set(newValue, forKey: "dictationYo") }
+    }
+
+    /// The words shown above the pill as they are spoken (`LiveTextView`), by the local model.
+    static var liveText: Bool {
+        get { defaults.bool(forKey: "liveText") }
+        set { defaults.set(newValue, forKey: "liveText") }
     }
 
     /// Short sounds when recording starts and stops.

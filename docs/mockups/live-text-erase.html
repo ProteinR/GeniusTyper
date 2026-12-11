@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полоски стираются, слова пишутся</title>
+<style>
+  body { margin: 0; padding: 28px 32px 48px; font: 14px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; background: #e9eaee; color: #1d1d1f; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: #6b6c72; max-width: 900px; }
+  .bar { display: flex; gap: 14px; align-items: center; margin: 0 0 18px; flex-wrap: wrap; }
+  button { font: inherit; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: white; cursor: pointer; }
+  label { display: flex; gap: 6px; align-items: center; }
+  #fps { font: 12px ui-monospace, monospace; color: #6b6c72; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(470px, 1fr)); gap: 18px; }
+  .tile { background: #f7f7f9; border-radius: 14px; padding: 14px 16px 16px; }
+  .name { font-weight: 600; font-size: 15px; }
+  .num { display: inline-block; min-width: 22px; height: 22px; border-radius: 11px; background: #0a84ff; color: white; text-align: center; line-height: 22px; font-size: 12px; margin-right: 8px; padding: 0 4px; box-sizing: border-box; }
+  .desc { color: #6b6c72; font-size: 12.5px; margin: 4px 0 12px; min-height: 52px; }
+  canvas { display: block; width: 100%; height: 120px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<h1>Полоски стираются призмой, потом пишется первое слово</h1>
+<p class="lead">Вариант 6 + бегущие полоски. Когда приходит первое слово, полоски стираются справа налево с той же скоростью (~22 в секунду)
+и той же призмой, что и буквы, только наоборот: цвета разъезжаются, и полоска гаснет. Сразу за этим слева направо пишется первое слово.
+Слева — реальный размер, справа — то же, увеличенное в 3 раза. «Замедлить в 3 раза» помогает рассмотреть переход.</p>
+<div class="bar">
+  <button id="restart">С начала</button>
+  <label><input type="checkbox" id="slow"> Замедлить в 3 раза</label>
+  <label><input type="checkbox" id="light"> Светлый рабочий стол</label>
+  <span id="fps"></span>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+const FONT = "500 13px -apple-system, BlinkMacSystemFont, sans-serif";
+const PILL_H = 38, MAX_W = 380, BLUE = [107, 176, 255], WHITE = [242, 242, 242];
+const STAGE_H = 120;
+
+// ---------- One shared timeline: the level and the words, the same for every tile ----------
+const PHRASE = "Привет! Это проверка живого текста: слова появляются прямо во время диктовки, а индикатор живёт рядом с ними в одной пилюле".split(" ");
+// [start, end] of speech, seconds from the start of a cycle.
+const SPEECH = [[2.0, 6.2], [7.2, 10.8]];
+const STOP = 11.0, TRANSCRIBE = 0.9, HIDE = 0.35, GAP = 0.9;
+const CYCLE = STOP + TRANSCRIBE + HIDE + GAP;
+const measure = document.createElement("canvas").getContext("2d");
+measure.font = FONT;
+const SPACE = measure.measureText(" ").width;
+
+let eraseAt = Infinity;
+const ERASE_RATE = 22, BARS = 7, ERASE_DONE = BARS / ERASE_RATE + 0.06;
+let clock = 0, words = [], chars = [], wordIndex = 0, nextPreview = 0, revealed = 0, revealAcc = 0;
+function reset() { eraseAt = Infinity; clock = 0; words = []; chars = []; wordIndex = 0; nextPreview = 2.7; revealed = 0; revealAcc = 0; }
+reset();
+function phase() {
+  if (clock < STOP) return "rec";
+  if (clock < STOP + TRANSCRIBE) return "transcribing";
+  if (clock < STOP + TRANSCRIBE + HIDE) return "hiding";
+  return "gap";
+}
+function speaking(t = clock) { return SPEECH.some(([a, b]) => t >= a && t < b); }
+// A speech-like level: syllables ~4–5 a second, louder stresses, quiet between.
+let level = 0, slow = 0;
+function tickLevel(dt) {
+  let target = 0.03;
+  if (speaking() && phase() === "rec") {
+    const t = clock;
+    const syll = Math.max(0, Math.sin(2 * Math.PI * 4.3 * t) * 0.6 + Math.sin(2 * Math.PI * 2.1 * t + 1) * 0.4);
+    target = 0.22 + 0.62 * Math.pow(syll, 0.7) * (0.75 + 0.25 * Math.sin(t * 1.3));
+  }
+  level += (target - level) * (1 - Math.exp(-dt / (target > level ? 0.03 : 0.09)));
+  slow += (level - slow) * (1 - Math.exp(-dt / 0.35));
+}
+function tickWords(dt) {
+  if (phase() === "rec" && clock >= nextPreview && wordIndex < PHRASE.length) {
+    // A preview brings the words said since the last one (1–3), as the model does.
+    const spoken = SPEECH.reduce((s, [a, b]) => s + Math.max(0, Math.min(clock, b) - a), 0);
+    const want = Math.min(PHRASE.length, Math.round(spoken / 7.8 * PHRASE.length));
+    while (wordIndex < want) {
+      const text = PHRASE[wordIndex++];
+      for (const ch of (words.length ? " " : "") + text) chars.push({ ch, born: Infinity, word: words.length });
+      words.push({ text, at: clock });
+    }
+    nextPreview = clock + 0.6;
+    if (words.length && eraseAt === Infinity) eraseAt = clock;
+  }
+  if (phase() === "transcribing" && wordIndex < PHRASE.length) {
+    while (wordIndex < PHRASE.length) {
+      const text = PHRASE[wordIndex++];
+      for (const ch of " " + text) chars.push({ ch, born: Infinity, word: words.length });
+      words.push({ text, at: clock });
+    }
+  }
+  // Letters at ~22 a second, faster when the speech is ahead; all at once on "Распознаю…".
+  const pending = chars.length - revealed;
+  const rate = phase() === "rec" ? Math.min(60, 22 + 1.5 * pending) : 90;
+  // The first word waits for the bars to be erased.
+  if (clock < eraseAt + ERASE_DONE) { revealAcc = 0; return; }
+  revealAcc += dt * rate;
+  while (revealAcc >= 1 && revealed < chars.length) {
+    chars[revealed].born = clock; revealed++; revealAcc -= 1;
+    if (chars[revealed - 1].ch === " ") revealAcc += 0; // spaces cost a step, as in the app
+  }
+  if (revealed >= chars.length) revealAcc = Math.min(revealAcc, 1);
+  for (const c of chars) if (c.w === undefined) c.w = measure.measureText(c.ch).width;
+}
+
+// ---------- Drawing helpers ----------
+function pill(g, x, y, w, h, opts = {}) {
+  g.save();
+  g.beginPath(); g.roundRect(x, y, w, h, h / 2);
+  g.shadowColor = "rgba(0,0,0,0.35)"; g.shadowBlur = 14; g.shadowOffsetY = 3;
+  g.fillStyle = "rgba(23,23,23,0.96)"; g.fill();
+  g.shadowColor = "transparent";
+  g.lineWidth = 1;
+  g.strokeStyle = opts.rim || "rgba(255,255,255,0.12)";
+  if (opts.glow) { g.shadowColor = `rgba(255,255,255,${opts.glow})`; g.shadowBlur = 10 * opts.glowR; }
+  g.beginPath(); g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, (h - 1) / 2); g.stroke();
+  g.restore();
+}
+function mix(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
+function wordColor(w, settled) {
+  const age = clock - w.at;
+  const t = settled ? 1 : Math.min(1, Math.max(0, (age - 1) / 0.6));
+  return mix(BLUE, WHITE, t);
+}
+let settleAt = Infinity;
+// Text, letter by letter, each born in red/green/blue apart that converge (Призма по буквам).
+function drawLetters(g, x0, baseline, list, alpha = 1) {
+  const settled = phase() !== "rec";
+  g.save();
+  g.font = FONT; g.textBaseline = "alphabetic";
+  let x = x0;
+  for (const c of list) {
+    if (c.born === Infinity) break;
+    const age = clock - c.born;
+    const w = words[c.word];
+    let col = wordColor(w, settled);
+    if (settled) col = mix(col, WHITE, Math.min(1, (clock - STOP) / 0.4));
+    if (c.ch !== " ") {
+      if (age < 0.25) {
+        const k = 1 - age / 0.25, off = 10 * k * k;
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = alpha;
+        g.fillStyle = `rgb(${col[0] | 0},0,0)`; g.fillText(c.ch, x + off, baseline - off * 0.25);
+        g.fillStyle = `rgb(0,${col[1] | 0},0)`; g.fillText(c.ch, x, baseline);
+        g.fillStyle = `rgb(0,0,${col[2] | 0})`; g.fillText(c.ch, x - off, baseline + off * 0.25);
+        g.globalCompositeOperation = "source-over";
+      } else {
+        g.globalAlpha = alpha;
+        g.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`; g.fillText(c.ch, x, baseline);
+      }
+    }
+    x += c.w;
+  }
+  g.restore();
+  return x;
+}
+function shownWidth() { let w = 0; for (const c of chars) { if (c.born === Infinity) break; w += c.w; } return w; }
+// Fades the left (and optionally right) edge of a region to the pill colour, so scrolled text slips away softly.
+function fadeLeft(g, x, y, w, h) {
+  const grad = g.createLinearGradient(x, 0, x + w, 0);
+  grad.addColorStop(0, "rgba(23,23,23,1)"); grad.addColorStop(1, "rgba(23,23,23,0)");
+  g.fillStyle = grad; g.fillRect(x, y, w, h);
+}
+// Two mirrored strands, small: the current "Нити" in miniature.
+function strands(g, cx, cy, w, h, lv, ph, alpha = 1) {
+  g.save();
+  g.globalAlpha = alpha;
+  g.lineWidth = 1.4; g.lineCap = "round"; g.strokeStyle = "#f2f2f2";
+  for (const s of [1, -1]) {
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24, x = cx - w / 2 + u * w;
+      const y = cy + s * Math.sin(u * 2.6 * Math.PI + ph) * (0.8 + lv * h / 2) * Math.sin(Math.PI * u);
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+function bars(g, x, cy, n, lv, t, gap = 2, bw = 2, maxH = 14, alpha = 1) {
+  g.save(); g.globalAlpha = alpha; g.fillStyle = "#f2f2f2";
+  for (let i = 0; i < n; i++) {
+    const wob = 0.55 + 0.45 * Math.sin(t * (9 + i * 3.1) + i * 1.7);
+    const h = Math.max(bw, 3 + (maxH - 3) * lv * wob);
+    g.beginPath(); g.roundRect(x + i * (bw + gap), cy - h / 2, bw, h, bw / 2); g.fill();
+  }
+  g.restore();
+}
+
+// ---------- Variants ----------
+// Each: layout(state) → { left: width of what sits left of the text, right: after it }, draw(g, box).
+// The pill grows from its compact width to fit the text (up to MAX_W), scrolled text fades on the left.
+function dot(g, x, cy, r0 = 3.5) {
+  const r = r0 + 2.2 * level * r0 / 3.5;
+  g.save();
+  const R = r + 4 + 10 * level;
+  const halo = g.createRadialGradient(x + 6, cy, r, x + 6, cy, R);
+  halo.addColorStop(0, `rgba(255,69,58,${0.45 * level})`); halo.addColorStop(1, "rgba(255,69,58,0)");
+  g.fillStyle = halo; g.beginPath(); g.arc(x + 6, cy, R, 0, 7); g.fill();
+  g.fillStyle = "#ff453a"; g.beginPath(); g.arc(x + 6, cy, r, 0, 7); g.fill();
+  g.restore();
+}
+const VARIANTS = [
+  { name: "Реальный размер", desc: "Как будет на экране.", wait: "bars", waitW: 27 },
+  { name: "Увеличено в 3 раза", desc: "Тот же кадр крупно, чтобы рассмотреть, как стираются полоски.", wait: "bars", waitW: 27, zoom: 3 },
+];
+
+// ---------- Tiles ----------
+const tiles = VARIANTS.map((v, i) => {
+  const el = document.createElement("div");
+  el.className = "tile";
+  el.innerHTML = `<div class="name"><span class="num">${i + 1}</span>${v.name}</div><div class="desc">${v.desc}</div><canvas></canvas>`;
+  document.getElementById("grid").appendChild(el);
+  const c = el.querySelector("canvas");
+  v.max = 200; v.mode = "two";
+  return { v, c, g: c.getContext("2d"), w: 38, scroll: 0, ph: 0, caretX: 0, morph: 0, lines: 1, lineScroll: 0 };
+});
+function sizeCanvases() {
+  for (const t of tiles) { t.SH = t.v.zoom ? 230 : STAGE_H; t.c.style.height = t.SH + 'px'; const w = t.c.clientWidth; t.c.width = w * dpr; t.c.height = t.SH * dpr; t.cw = w; }
+}
+addEventListener("resize", sizeCanvases);
+
+function background(g, W, SH = STAGE_H) {
+  const light = document.getElementById("light").checked;
+  const grad = g.createLinearGradient(0, 0, W, SH);
+  if (light) { grad.addColorStop(0, "#dfe6ef"); grad.addColorStop(1, "#f4efe6"); }
+  else { grad.addColorStop(0, "#3a4a5e"); grad.addColorStop(0.45, "#6a5a7a"); grad.addColorStop(0.8, "#b07a6a"); grad.addColorStop(1, "#d8b27a"); }
+  g.fillStyle = grad; g.fillRect(0, 0, W, SH);
+}
+
+function wordStarts() {
+  // Offsets (13 pt units) where each shown word starts, after its space.
+  const out = []; let x = 0, prevSpace = true;
+  for (const c of chars) { if (c.born === Infinity) break; if (c.ch !== " " && prevSpace) out.push(x); prevSpace = c.ch === " "; x += c.w; }
+  return out;
+}
+function drawWait(g, v, x, cy, a, t) {
+  if (a < 0.01) return;
+  g.save(); g.globalAlpha *= a;
+  const lv = level, tt = clock;
+  if (v.wait === "bars") {
+    g.fillStyle = "#f2f2f2";
+    for (let i = 0; i < 7; i++) {
+      const run = 0.5 + 0.5 * Math.sin(tt * 11 - i * 0.85);
+      const idle = 2.5 + 7 * run;
+      const voice = 3 + 15 * lv * (0.55 + 0.45 * Math.sin(tt * (9 + i * 2.3) + i));
+      const hgt = Math.max(2, idle * (1 - Math.min(1, lv * 3)) + voice * Math.min(1, lv * 3));
+      // Erased right to left at the letters' rate, through the prism the other way round:
+      // its red and blue part and fade, as a letter's converge when it comes.
+      const age = clock - (eraseAt + (BARS - 1 - i) / ERASE_RATE);
+      if (age >= 0.25) continue;
+      if (age >= 0) {
+        const k = age / 0.25, off = 10 * k * k;
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = a * (1 - k);
+        for (const [col, dx, dy] of [["#f20000", off, -off / 4], ["#00f200", 0, 0], ["#0000f2", -off, off / 4]]) {
+          g.fillStyle = col; g.beginPath(); g.roundRect(x + i * 4 + dx, cy - hgt / 2 + dy, 2, hgt, 1); g.fill();
+        }
+        g.restore();
+        continue;
+      }
+      g.beginPath(); g.roundRect(x + i * 4, cy - hgt / 2, 2, hgt, 1); g.fill();
+    }
+  } else if (v.wait === "strands") {
+    t.wph = (t.wph || 0) + 1 / 60 * 2 * Math.PI * (1.6 + 1.5 * lv);
+    strands(g, x + 15, cy, 30, (6 + 20 * lv) * a, 0.3 + lv, t.wph);
+  } else if (v.wait === "dots") {
+    g.fillStyle = "#f2f2f2";
+    for (let i = 0; i < 3; i++) {
+      const p = Math.max(0, Math.sin(tt * 7 - i * 0.9));
+      const up = p * (2.5 + 6 * lv);
+      g.globalAlpha = a * (0.45 + 0.55 * p);
+      g.beginPath(); g.arc(x + 3 + i * 8, cy - up, 2.2, 0, 7); g.fill();
+    }
+  } else if (v.wait === "hint") {
+    g.font = FONT; g.textBaseline = "alphabetic";
+    g.fillStyle = "rgba(242,242,242,0.42)"; g.fillText("Говорите…", x, cy + 4.5);
+    const sx = x - 30 + ((tt * 70) % 130);
+    const sheen = g.createLinearGradient(sx - 18, 0, sx + 18, 0);
+    sheen.addColorStop(0, "rgba(255,255,255,0)"); sheen.addColorStop(0.5, "rgba(255,255,255,0.9)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
+    g.globalCompositeOperation = "source-atop";
+    g.save(); g.beginPath(); g.rect(x, cy - 10, 70, 20); g.clip();
+    g.fillStyle = sheen; g.globalAlpha = a * 0.55;
+    g.fillText("Говорите…", x, cy + 4.5);
+    g.restore();
+  }
+  g.restore();
+}
+function drawTile(t, dt) {
+  const { v, g } = t, W = t.cw;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  background(g, W, t.SH);
+  const ph = phase();
+  if (ph === "gap") return;
+  const k = (v.font || 13) / 13;
+  const full = shownWidth(), hasText = full > 0;
+  const starts = wordStarts();
+  const padL = v.h ? 9 : 12, ind = 12, gap = v.h ? 6 : 8, padR = v.h ? 12 : 14;
+  const area = v.max - padL - ind - gap - padR;
+  // How much of the text is shown (13 pt units): "last" keeps the last two words only.
+  let from = 0;
+  if (v.mode === "last" && starts.length > 2) from = starts[starts.length - 2];
+  const textW = (full - from) * k;
+  let lines = 1;
+  if (v.mode === "two") lines = full * k > area ? 2 : 1;
+  const waitTarget = v.waitW ? padL + ind + gap + v.waitW + padR : (v.h || 38);
+  let target = hasText ? Math.min(v.max, padL + ind + gap + (v.mode === "two" && lines === 2 ? area : textW) + padR) : waitTarget;
+  t.wa = (t.wa ?? 1) + ((hasText ? 0 : 1) - (t.wa ?? 1)) * (1 - Math.exp(-dt / 0.05));
+  t.w += (target - t.w) * (1 - Math.exp(-dt / 0.06));
+  const wantH = v.mode === "two" && lines === 2 ? 56 : (v.h || PILL_H);
+  t.h = t.h === undefined ? wantH : t.h + (wantH - t.h) * (1 - Math.exp(-dt / 0.1));
+  const h = t.h;
+  const appear = Math.min(1, clock / 0.18), hide = ph === "hiding" ? 1 - (clock - STOP - TRANSCRIBE) / HIDE : 1;
+  const kk = Math.min(appear, hide);
+  const cx = W / 2, bottom = v.zoom ? t.SH / 2 + h / 2 : STAGE_H - 20;
+  g.save();
+  g.globalAlpha = kk;
+  g.translate(cx, bottom - h / 2); g.scale(0.92 + 0.08 * kk, 0.92 + 0.08 * kk); g.translate(-cx, -(bottom - h / 2));
+  if (v.zoom) { g.translate(cx, bottom - h / 2); g.scale(v.zoom, v.zoom); g.translate(-cx, -(bottom - h / 2)); }
+  const x = cx - t.w / 2, y = bottom - h, cy = y + h / 2;
+  pill(g, x, y, t.w, h);
+  g.save();
+  g.beginPath(); g.roundRect(x, y, t.w, h, h / 2); g.clip();
+  // The dot.
+  if (v.calm) {
+    t.calm = (t.calm ?? 0) + ((ph === "rec" && speaking() ? 0 : 1) - (t.calm ?? 0)) * (1 - Math.exp(-dt / 0.15));
+    const fade = ph === "rec" ? 1 : Math.max(0, 1 - (clock - STOP) / 0.4);
+    g.save(); g.globalAlpha *= fade;
+    if (t.calm > 0.5) {
+      g.fillStyle = "#ff453a"; g.beginPath(); g.roundRect(x + padL + 6 - 1, cy - 4 * (1 - t.calm) - 1.5, 2, 3 + 8 * (1 - t.calm), 1); g.fill();
+    } else dot(g, x + padL, cy, 3.5 * (1 - t.calm));
+    g.restore();
+  } else dot(g, x + padL, cy, v.h ? 3 : 3.5);
+  const ax = x + padL + ind + gap, aw = t.w - (padL + ind + gap) - padR;
+  drawWait(g, v, ax, cy, 1, t);
+  if (hasText && aw > 2) {
+    g.save();
+    g.beginPath(); g.rect(ax - 1, y, aw + 3, h); g.clip();
+    if (v.mode === "two") drawTwoLines(g, t, ax, area, y, h);
+    else {
+      let want;
+      if (v.mode === "words") { want = 0; for (const st of starts) if ((full - st) * k > area) want = starts[starts.indexOf(st) + 1] ?? st; want *= k; }
+      else if (v.mode === "last") want = from * k;
+      else want = Math.max(0, full * k - area);
+      t.scroll += (want - t.scroll) * (1 - Math.exp(-dt / (v.mode === "smooth" ? 0.08 : v.mode === "last" ? 0.07 : 0.1)));
+      const baseline = cy + 4.5 * k;
+      g.save();
+      g.translate(ax - t.scroll, baseline); g.scale(k, k);
+      drawLetters(g, 0, 0, chars);
+      g.restore();
+      if (t.scroll > 1) fadeLeft(g, ax - 1, y, v.mode === "smooth" ? 18 : 28, h);
+    }
+    g.restore();
+  }
+  if (ph === "transcribing" && hasText) {
+    const p = (clock - STOP) / TRANSCRIBE;
+    const sx = x + p * t.w * 1.3 - 30;
+    const sheen = g.createLinearGradient(sx - 40, 0, sx + 40, 0);
+    sheen.addColorStop(0, "rgba(255,255,255,0)"); sheen.addColorStop(0.5, "rgba(255,255,255,0.10)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = sheen; g.fillRect(x, y, t.w, h);
+  }
+  g.restore();
+  g.restore();
+}
+function underline(g, x0, x1, y, t) {
+  if (x1 - x0 < 2) return;
+  g.save();
+  g.strokeStyle = "rgba(242,242,242,0.55)"; g.lineWidth = 1.2; g.lineCap = "round";
+  g.beginPath();
+  const n = Math.max(6, Math.round((x1 - x0) / 3));
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, x = x0 + u * (x1 - x0);
+    // Louder towards the writing end, where the new sound is.
+    const env = Math.pow(u, 1.5) * level * 4 + 0.3;
+    const yy = y + Math.sin(x * 0.35 - t.ph * 3) * env;
+    i ? g.lineTo(x, yy) : g.moveTo(x, yy);
+  }
+  g.stroke(); g.restore();
+}
+function drawTwoLines(g, t, ax, aw, y, h) {
+  // Wrap by words into lines of aw, show the last two.
+  const lines = [[]]; let lw = 0;
+  let wordChars = [];
+  const flush = () => {
+    const ww = wordChars.reduce((s, c) => s + c.w, 0);
+    const lead = wordChars[0] && wordChars[0].ch === " " ? wordChars[0].w : 0;
+    if (lw > 0 && lw + ww > aw) { lines.push([]); lw = 0; wordChars = wordChars.slice(lead ? 1 : 0); }
+    lines[lines.length - 1].push(...wordChars); lw += wordChars.reduce((s, c) => s + c.w, 0); wordChars = [];
+  };
+  for (const c of chars) { if (c.born === Infinity) break; if (c.ch === " " && wordChars.length) flush(); wordChars.push(c); }
+  flush();
+  const LH = 18, top = y + (h - Math.min(2, lines.length) * LH) / 2;
+  const want = Math.max(0, lines.length - 2) * LH;
+  t.lineScroll += (want - t.lineScroll) * (1 - Math.exp(-1 / 60 / 0.1));
+  lines.forEach((line, i) => {
+    const ly = top + i * LH - t.lineScroll;
+    const fade = ly < top - 2 ? Math.max(0, 1 - (top - ly) / 14) : 1;
+    drawLetters(g, ax, ly + 13, line, fade);
+  });
+}
+
+let lastT = performance.now(), frames = 0, fpsT = lastT;
+function loop(now) {
+  const slowK = document.getElementById("slow").checked ? 3 : 1;
+  const dt = Math.min(0.05, (now - lastT) / 1000) / slowK;
+  lastT = now; clock += dt;
+  if (clock > CYCLE) { reset(); for (const t of tiles) { t.w = 38; t.scroll = 0; t.lineScroll = 0; t.h = undefined; t.calm = 0; t.wa = 1; } }
+  tickLevel(dt); tickWords(dt);
+  for (const t of tiles) drawTile(t, dt);
+  frames++;
+  if (now - fpsT > 500) { document.getElementById("fps").textContent = Math.round(frames * 1000 / (now - fpsT)) + " FPS"; frames = 0; fpsT = now; }
+  requestAnimationFrame(loop);
+}
+document.getElementById("restart").onclick = () => { clock = CYCLE + 1; };
+sizeCanvases();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

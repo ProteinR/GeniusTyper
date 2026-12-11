@@ -39,7 +39,6 @@ final class HotkeyMonitor {
     func start() {
         isRunning = true
         install()
-        installVoices()
         guard accessibilityObserver == nil else { return }
         // Accessibility granted later: install then (the notification is posted on every change).
         accessibilityObserver = DistributedNotificationCenter.default().addObserver(
@@ -59,8 +58,6 @@ final class HotkeyMonitor {
         isRunning = false
         watchKeys(false)
         uninstall()
-        if let voicesRef { UnregisterEventHotKey(voicesRef) }
-        voicesRef = nil
         modifierDown = false
     }
 
@@ -139,13 +136,12 @@ final class HotkeyMonitor {
         hotKeyRef = register(shortcut, id: Self.dictationID)
     }
 
-    /// Carbon hot key ids: the dictation key (when it is a combination) and "Голосовые из Telegram".
+    /// The Carbon hot key id of the dictation key (when it is a combination).
     private static let dictationID: UInt32 = 1
-    private static let voicesID: UInt32 = 2
     /// The clipboard history's hot key (`HotKey`) has its own handler: each handles its own signature.
     nonisolated static let signature = OSType(0x444B_5459) // "DKTY"
 
-    /// One handler for both hot keys; it tells them apart by id.
+    /// The dictation combination's handler.
     private func installHotKeyHandler() {
         guard hotKeyHandler == nil else { return }
         var types = [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
@@ -156,16 +152,11 @@ final class HotkeyMonitor {
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
                               MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
             guard hotKey.signature == HotkeyMonitor.signature else { return OSStatus(eventNotHandledErr) }
-            let id = hotKey.id
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     let monitor = HotkeyMonitor.shared
                     guard !monitor.isPaused else { return }
-                    if id == HotkeyMonitor.voicesID {
-                        if pressed { monitor.onVoices() }
-                    } else {
-                        pressed ? monitor.onPress() : monitor.onRelease()
-                    }
+                    pressed ? monitor.onPress() : monitor.onRelease()
                 }
             }
             return noErr
@@ -189,28 +180,6 @@ final class HotkeyMonitor {
         }
         Log.warning("Hot key \(shortcut.title) not registered (\(status)): taken by another app?", "keys")
         return nil
-    }
-
-    // MARK: - Telegram voice messages
-
-    /// "Голосовые из Telegram" (⌃⌥V by default): a Carbon hot key, no permission needed.
-    var onVoices: () -> Void = {}
-    private(set) var voicesShortcut = Shortcut.load(key: Shortcut.voicesDefaultsKey, default: .voicesDefault)
-    private var voicesRef: EventHotKeyRef?
-
-    /// Also when "Голосовые из Telegram" is switched on or off.
-    func installVoices() {
-        if let voicesRef { UnregisterEventHotKey(voicesRef) }
-        voicesRef = nil
-        guard isRunning, Prefs.voicesEnabled else { return }
-        voicesRef = register(voicesShortcut, id: Self.voicesID)
-    }
-
-    func setVoicesShortcut(_ new: Shortcut) {
-        voicesShortcut = new
-        new.save(key: Shortcut.voicesDefaultsKey)
-        Log.info("Telegram voices key: \(new.title)", "keys")
-        installVoices()
     }
 
     // MARK: - While recording

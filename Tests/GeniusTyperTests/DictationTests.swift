@@ -182,115 +182,6 @@ final class WAVTests: XCTestCase {
     }
 }
 
-final class TelegramVoicesTests: XCTestCase {
-    private var root: URL!
-
-    override func setUp() {
-        root = FileManager.default.temporaryDirectory.appendingPathComponent("tg-\(UUID())", isDirectory: true)
-    }
-
-    override func tearDown() {
-        try? FileManager.default.removeItem(at: root)
-    }
-
-    private func put(_ name: String, _ data: Data, age: TimeInterval, account: String = "account-1") throws {
-        let media = root.appendingPathComponent("\(account)/postbox/media", isDirectory: true)
-        try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
-        let url = media.appendingPathComponent(name)
-        try data.write(to: url)
-        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-age)], ofItemAtPath: url.path)
-    }
-
-    func testLatestVoicesNewestFirstSkippingOthers() throws {
-        let voice = try Data(contentsOf: Bundle(for: Self.self).url(forResource: "voice", withExtension: "ogg")!)
-        try put("telegram-cloud-document-old", voice, age: 300)
-        try put("telegram-cloud-document-new", voice, age: 10, account: "account-2")
-        try put("telegram-cloud-photo", Data([0xFF, 0xD8, 0xFF, 0xE0] + [UInt8](repeating: 0, count: 100)), age: 1)
-        try put("telegram-cloud-document-loading", voice, age: 2)
-        try put("telegram-cloud-document-loading_partial", voice + voice, age: 2)
-        try put("telegram-cloud-document-started_partial", voice, age: 2)
-        // A finished download: the file is a hard link to its "_partial" and both stay.
-        try put("telegram-cloud-document-done_partial", voice, age: 20)
-        let media = root.appendingPathComponent("account-1/postbox/media", isDirectory: true)
-        try FileManager.default.linkItem(at: media.appendingPathComponent("telegram-cloud-document-done_partial"),
-                                         to: media.appendingPathComponent("telegram-cloud-document-done"))
-        try put("accounts-metadata", Data(), age: 0, account: "other")
-
-        let found = TelegramVoices.latest(limit: 3, in: root)
-        XCTAssertEqual(found.map(\.url.lastPathComponent), ["telegram-cloud-document-new", "telegram-cloud-document-done", "telegram-cloud-document-old"])
-        XCTAssertEqual(found[0].duration, 2.5, accuracy: 2.0)
-        XCTAssertEqual(TelegramVoices.latest(limit: 1, in: root).count, 1)
-
-        // Pages: the next call continues after the last file looked at, photos skipped.
-        let candidates = TelegramVoices.candidates(in: root)
-        let first = TelegramVoices.voices(in: candidates, from: 0, limit: 2)
-        XCTAssertEqual(first.files.map(\.url.lastPathComponent), ["telegram-cloud-document-new", "telegram-cloud-document-done"])
-        let second = TelegramVoices.voices(in: candidates, from: first.next, limit: 2)
-        XCTAssertEqual(second.files.map(\.url.lastPathComponent), ["telegram-cloud-document-old"])
-        XCTAssertEqual(second.next, candidates.count)
-    }
-
-    func testScanFindsNewVoicesOfTheLastDays() throws {
-        let voice = try Data(contentsOf: Bundle(for: Self.self).url(forResource: "voice", withExtension: "ogg")!)
-        try put("telegram-cloud-document-stored", voice, age: 60)
-        try put("telegram-cloud-document-new", voice, age: 10)
-        try put("telegram-cloud-document-week", voice, age: 8 * 86_400)
-        try put("telegram-cloud-photo", Data([0xFF, 0xD8, 0xFF, 0xE0] + [UInt8](repeating: 0, count: 100)), age: 5)
-        let candidates = TelegramVoices.candidates(in: root)
-        let stored = candidates.first { $0.url.lastPathComponent.hasSuffix("stored") }!
-        let known: Set = [stored.url.path]
-        let since = Date().addingTimeInterval(-7 * 86_400)
-
-        let first = TelegramVoices.scan(candidates, since: since, known: known, notVoices: [])
-        XCTAssertEqual(first.fresh.map(\.url.lastPathComponent), ["telegram-cloud-document-new"])
-        XCTAssertEqual(first.others.count, 1)
-        XCTAssertEqual(first.older.map(\.url.lastPathComponent), ["telegram-cloud-document-week"])
-        // The photo's header is not read again.
-        let second = TelegramVoices.scan(candidates, since: since, known: known, notVoices: Set(first.others))
-        XCTAssertEqual(second.others, [])
-        XCTAssertEqual(second.fresh.count, 1)
-    }
-
-    func testStoredTextsKeptForDaysAndOldFormatRead() throws {
-        let now = Date()
-        let day: TimeInterval = 86_400
-        let texts = [
-            VoiceText(path: "/a", date: now.addingTimeInterval(-2 * day), duration: 3, text: "свежее", added: now.addingTimeInterval(-2 * day)),
-            VoiceText(path: "/b", date: now.addingTimeInterval(-10 * day), duration: 3, text: "старое", added: now.addingTimeInterval(-10 * day)),
-            VoiceText(path: "/c", date: now.addingTimeInterval(-10 * day), duration: 3, text: "по запросу", added: now.addingTimeInterval(-day)),
-        ]
-        XCTAssertEqual(VoiceText.kept(texts, days: 7, now: now).map(\.text), ["свежее", "по запросу"])
-        XCTAssertEqual(VoiceText.kept(texts, days: 1, now: now).map(\.text), ["по запросу"])
-        XCTAssertEqual(VoiceText.kept(texts, days: 0, now: now), texts) // forever
-        XCTAssertEqual(VoiceText.decode(try JSONEncoder().encode(texts)), texts)
-
-        let old = Data(#"[{"key":"/media/telegram-cloud-document-1|1792000000.123456","text":"привет"}]"#.utf8)
-        let migrated = VoiceText.decode(old)
-        XCTAssertEqual(migrated.map(\.path), ["/media/telegram-cloud-document-1"])
-        XCTAssertEqual(migrated[0].date.timeIntervalSince1970, 1_792_000_000.123456, accuracy: 0.001)
-        XCTAssertEqual(migrated[0].text, "привет")
-        XCTAssertEqual(migrated[0].key, VoiceText.key(path: "/media/telegram-cloud-document-1", date: Date(timeIntervalSince1970: 1_792_000_000.123456)))
-    }
-
-    func testOneStoredTextPerFile() {
-        let day = Date(timeIntervalSince1970: 1_792_000_000)
-        let first = VoiceText(path: "/a", date: day, duration: 47, text: "первая", added: day)
-        let touched = VoiceText(path: "/a", date: day.addingTimeInterval(10), duration: 47, text: "вторая", added: day.addingTimeInterval(400))
-        let other = VoiceText(path: "/b", date: day, duration: 3, text: "другое", added: day)
-        XCTAssertEqual(VoiceText.unique([first, other, touched]), [other, touched])
-        let deleted = VoiceText(path: "/a", date: day, duration: 47, text: "", added: day.addingTimeInterval(100), deleted: true)
-        XCTAssertEqual(VoiceText.unique([first, deleted, touched]), [deleted])
-        XCTAssertEqual(VoiceText.decode(try! JSONEncoder().encode([deleted, other])), [deleted, other])
-    }
-
-    func testDecodesToSixteenKilohertz() throws {
-        let url = Bundle(for: Self.self).url(forResource: "voice", withExtension: "ogg")!
-        XCTAssertTrue(TelegramVoices.isOggOpus(url))
-        let samples = try AudioRecorder.samples(fromFile: url)
-        XCTAssertGreaterThan(samples.count, 16_000)
-    }
-}
-
 final class LevelBarsTests: XCTestCase {
     /// The levels of the owner's recorded voice (`scripts/audio-levels.swift`; the audio is not kept).
     private func ownerLevels() throws -> [CGFloat] {
@@ -438,94 +329,6 @@ final class LevelScaleTests: XCTestCase {
     }
 }
 
-/// Telegram's database format for the sender of a voice message, on made-up bytes laid out as
-/// Postbox writes them (no real ids or names: the repository is public).
-final class TelegramPostboxTests: XCTestCase {
-    private func le<T: FixedWidthInteger>(_ value: T) -> [UInt8] { withUnsafeBytes(of: value.littleEndian) { Array($0) } }
-    /// Byte runs joined (one long `+` chain is too slow for the type checker).
-    private func bytes(_ parts: [UInt8]...) -> Data { Data(parts.joined()) }
-
-    func testMurmurMatchesReferenceValues() {
-        XCTAssertEqual(TelegramPostbox.murmur3(Data(), seed: 0), 0)
-        XCTAssertEqual(TelegramPostbox.murmur3(Data("hello".utf8), seed: 0), 0x248b_fa47)
-        XCTAssertEqual(TelegramPostbox.murmur3(Data("hello, world".utf8), seed: 0), 0x149b_bb7f)
-    }
-
-    func testDatabaseKeyFromDefaultPasscode() {
-        let keyAndSalt = Data((0..<48).map { UInt8($0 * 5 % 251) })
-        let hash = TelegramPostbox.murmur3(keyAndSalt, seed: UInt32(bitPattern: -137_723_950))
-        let plain = [UInt8](bytes([UInt8](keyAndSalt), le(hash), [UInt8](repeating: 0, count: 12)))
-        func encrypted(_ passcode: String) -> Data {
-            var digest = [UInt8](repeating: 0, count: Int(CC_SHA512_DIGEST_LENGTH))
-            CC_SHA512(Array(passcode.utf8), CC_LONG(passcode.utf8.count), &digest)
-            var out = [UInt8](repeating: 0, count: 64)
-            var moved = 0
-            CCCrypt(CCOperation(kCCEncrypt), CCAlgorithm(kCCAlgorithmAES), 0, Array(digest[0..<32]), 32, Array(digest[48..<64]),
-                    plain, 64, &out, 64, &moved)
-            return Data(out)
-        }
-        XCTAssertEqual(TelegramPostbox.databaseKey(tempkeyEncrypted: encrypted("no-matter-key")), keyAndSalt)
-        XCTAssertNil(TelegramPostbox.databaseKey(tempkeyEncrypted: encrypted("1234"))) // a passcode set in Telegram
-        XCTAssertNil(TelegramPostbox.databaseKey(tempkeyEncrypted: Data(count: 10)))
-    }
-
-    func testDocumentIdAndKeys() {
-        XCTAssertEqual(TelegramPostbox.documentId(fileName: "telegram-cloud-document-2-5000000000000000001"), 5_000_000_000_000_000_001)
-        XCTAssertEqual(TelegramPostbox.documentId(fileName: "telegram-cloud-document-2-5000000000000000001.mp3"), 5_000_000_000_000_000_001)
-        XCTAssertNil(TelegramPostbox.documentId(fileName: "telegram-cloud-photo-size-2-1-y"))
-        XCTAssertNil(TelegramPostbox.documentId(fileName: "telegram-cloud-document-2-5000000000000000001_partial"))
-        XCTAssertEqual([UInt8](TelegramPostbox.mediaKey(documentId: 0x0102_0304_0506_0708)), [0, 0, 0, 5, 1, 2, 3, 4, 5, 6, 7, 8])
-        XCTAssertEqual([UInt8](TelegramPostbox.referencePattern(documentId: 0x0102)), [5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0])
-
-        let media = bytes([1], le(Int64(123_456)), le(Int32(0)), le(Int32(77)), le(Int32(1_800_000_000)))
-        let index = TelegramPostbox.messageIndex(media: media)
-        XCTAssertEqual(index, TelegramPostbox.MessageIndex(peer: 123_456, namespace: 0, id: 77, timestamp: 1_800_000_000))
-        XCTAssertEqual(index!.key, bytes([0, 0, 0, 0, 0, 1, 0xe2, 0x40], [0, 0, 0, 0], [0x6b, 0x49, 0xd2, 0x00], [0, 0, 0, 77]))
-        XCTAssertEqual(TelegramPostbox.messageIndex(key: index!.key), index)
-        XCTAssertNil(TelegramPostbox.messageIndex(media: bytes([0], le(Int32(10))))) // stored on its own
-    }
-
-    func testMessageHeader() {
-        let start: [UInt8] = [0] + le(UInt32(9)) + le(UInt32(1))
-        // Incoming, with a globally unique id and a thread id, author 42.
-        let incoming = bytes(start, [0b10_0001], le(Int64(1)), le(Int64(2)), le(UInt32(4 | 64)), le(UInt32(16)), [0], [1], le(Int64(42)), le(Int32(0)))
-        XCTAssertEqual(TelegramPostbox.messageHeader(incoming), .init(incoming: true, author: 42, forwardAuthor: nil))
-        // Outgoing, forwarded from 7 with a source peer, a source message and a signature.
-        let forward = bytes([0b1110], le(Int64(7)), le(Int32(1_800_000_000)), le(Int64(8)), le(Int64(8)), le(Int32(0)), le(Int32(5)),
-                            le(Int32(3)), Array("abc".utf8))
-        let outgoing = bytes(start, [0], le(UInt32(0)), le(UInt32(16)), [UInt8](forward), [1], le(Int64(99)))
-        XCTAssertEqual(TelegramPostbox.messageHeader(outgoing), .init(incoming: false, author: 99, forwardAuthor: 7))
-        XCTAssertNil(TelegramPostbox.messageHeader(bytes(start, [0], le(UInt32(4))))) // cut short
-    }
-
-    func testPeerNames() {
-        func field(_ key: String, _ value: String) -> [UInt8] {
-            [UInt8(key.utf8.count)] + Array(key.utf8) + [4] + le(Int32(value.utf8.count)) + Array(value.utf8)
-        }
-        let user = bytes([1, 0x5f, 5], le(Int32(1)), le(Int32(0)), [1, 0x69, 1], le(Int64(5)), field("fn", "Анна"), field("ln", "Петрова"), field("un", "anna"))
-        XCTAssertEqual(TelegramPostbox.peerName(user), "Анна Петрова")
-        XCTAssertEqual(TelegramPostbox.peerName(bytes(field("fn", "Анна"))), "Анна")
-        XCTAssertEqual(TelegramPostbox.peerName(bytes(field("t", "Семья"), field("un", "family"))), "Семья")
-        XCTAssertNil(TelegramPostbox.peerName(bytes([2, 0x66, 0x6e, 4, 0xff, 0xff, 0xff, 0x7f])))
-        XCTAssertTrue(TelegramPostbox.isUser(123_456))
-        XCTAssertFalse(TelegramPostbox.isUser(Int64(2) << 32 | 777)) // a channel
-        XCTAssertTrue(TelegramPostbox.isUser(Int64(1) << 35 | 777)) // a user with a large id
-    }
-
-    func testSenderTitleAndStorage() throws {
-        XCTAssertEqual(VoiceSender(chat: "Анна", outgoing: false).title, "Анна")
-        XCTAssertEqual(VoiceSender(chat: "Анна", outgoing: true).title, "Вы → Анна")
-        XCTAssertEqual(VoiceSender(chat: "Семья", author: "Иван", outgoing: false).title, "Иван · Семья")
-        XCTAssertEqual(VoiceSender(chat: "Анна", forwardedFrom: "Иван", outgoing: false).title, "Анна · переслано от Иван")
-        let day = Date(timeIntervalSince1970: 1_792_000_000)
-        let text = VoiceText(path: "/a", date: day, duration: 3, text: "привет", added: day, sender: VoiceSender(chat: "Анна", outgoing: false))
-        XCTAssertEqual(VoiceText.decode(try JSONEncoder().encode([text])), [text])
-        // Stored before 0.19.0: no sender.
-        let old = VoiceText(path: "/a", date: day, duration: 3, text: "привет", added: day)
-        XCTAssertNil(VoiceText.decode(try JSONEncoder().encode([old]))[0].sender)
-    }
-}
-
 final class CloudModelsTests: XCTestCase {
     func testOnlySpeechModelsRecommendedFirst() {
         let groq = ["llama-3.3-70b-versatile", "whisper-large-v3", "whisper-large-v3-turbo", "playai-tts"]
@@ -543,79 +346,225 @@ final class CloudModelsTests: XCTestCase {
     }
 }
 
-/// The "Нити" style's motion (`StrandsMotion`), at 60 frames a second on the loudness of
-/// `LevelScale` held between the ~12 levels a second the microphone gives, as in the app.
+/// The "Нити" style's motion (`StrandsMotion`), at 60 frames a second on levels held between the
+/// ~12 a second the microphone gives, through the bars' `LevelScale`, as in the app.
 final class StrandsMotionTests: XCTestCase {
     private func ownerLevels() throws -> [CGFloat] {
         let url = Bundle(for: Self.self).url(forResource: "owner-speech-levels", withExtension: "txt")!
         return try String(contentsOf: url, encoding: .utf8).split(separator: "\n").compactMap { Double($0) }.map { CGFloat($0) }
     }
 
-    /// Runs the levels three times (the first pass learns the scale) and returns the motion
-    /// and the speech and burst of the last two passes.
-    private func run(_ levels: [CGFloat]) -> (motion: StrandsMotion, speech: [CGFloat], burst: [CGFloat], seconds: Double) {
+    private struct Run {
         var motion = StrandsMotion()
         var scale = LevelScale.standard
-        var speech: [CGFloat] = [], burst: [CGFloat] = []
         var now: CFTimeInterval = 0
-        for pass in 0..<3 {
-            if pass == 1 { motion.resetHits() }
+        var open: [CGFloat] = []
+        var burst: [CGFloat] = []
+
+        mutating func feed(_ levels: [CGFloat], record: Bool = true) {
             for level in levels {
                 scale.update(level, elapsed: 1.0 / 12)
-                let value = scale.loudness(level)
                 for _ in 0..<5 {
                     now += 1.0 / 60
-                    motion.step(value: value, elapsed: 1.0 / 60, now: now)
-                    if pass > 0 { speech.append(motion.speech); burst.append(motion.burst) }
+                    motion.step(loudness: scale.loudness(level), amplitude: scale.amplitude(level), elapsed: 1.0 / 60, now: now)
+                    if record { open.append(motion.open); burst.append(motion.burst) }
                 }
             }
         }
-        return (motion, speech, burst, Double(levels.count) / 12 * 2)
+    }
+
+    /// The levels three times (the first pass learns the scale), hits counted over the last two.
+    private func run(_ levels: [CGFloat]) -> (run: Run, seconds: Double) {
+        var run = Run()
+        run.feed(levels, record: false)
+        run.motion.resetHits()
+        run.feed(levels)
+        run.feed(levels)
+        return (run, Double(levels.count) / 12 * 2)
     }
 
     private func median(_ values: [CGFloat]) -> CGFloat { values.sorted()[values.count / 2] }
 
-    func testSilenceStaysLow() {
+    func testSilenceIsAFlatLine() {
         let result = run(Array(repeating: 0, count: 120))
-        XCTAssertLessThan(result.speech.max() ?? 1, 0.01)
-        XCTAssertEqual(result.burst.max(), 0)
-        XCTAssertEqual(result.motion.weights, [1, 1, 0, 0])
+        XCTAssertLessThan(result.run.open.max() ?? 1, 0.01)
+        XCTAssertEqual(result.run.burst.max(), 0)
+        for u in stride(from: CGFloat(0), through: 1, by: 0.1) {
+            XCTAssertLessThanOrEqual(result.run.motion.height(at: u), StrandsMotion.silentHeight + 0.001)
+        }
     }
 
-    /// A held vowel (2 s): an even braid at full speech, no hits, the extra strands dark.
-    func testHeldVowelIsEven() {
-        let result = run((0..<24).map { 0.3 + 0.005 * sin(CGFloat($0)) })
-        XCTAssertGreaterThan(median(result.speech), 0.5)
-        XCTAssertEqual(result.motion.hits, 0)
-        XCTAssertLessThan(result.burst.max() ?? 1, 0.05)
+    /// A held vowel (2 s, after some speech so the scale knows the voice): the braid open, no hits.
+    func testHeldVowelIsOpen() throws {
+        var run = Run()
+        run.feed(try ownerLevels(), record: false)
+        run.feed(Array(repeating: 0, count: 6), record: false)
+        run.feed(Array(repeating: 0.3, count: 6), record: false)
+        run.motion.resetHits()
+        run.feed((0..<24).map { 0.3 + 0.005 * sin(CGFloat($0)) })
+        XCTAssertGreaterThan(run.open.min() ?? 0, 0.5)
+        XCTAssertGreaterThan(run.motion.height(at: 0.5), 0.5)
+        XCTAssertEqual(run.motion.hits, 0)
     }
 
-    /// "Д-д-д": every sudden sound fans the strands and lights the extra ones.
+    /// A sound shows at once in the middle and reaches the ends a moment later; silence closes it.
+    func testSoundOpensFromTheMiddle() {
+        var run = Run()
+        run.feed(Array(repeating: 0, count: 24))
+        run.feed(Array(repeating: 0.36, count: 2)) // 0.17 s
+        XCTAssertGreaterThan(run.motion.height(at: 0.5), 0.3)
+        XCTAssertLessThan(run.motion.height(at: 0.2), run.motion.height(at: 0.5) * 0.7)
+        run.feed(Array(repeating: 0.36, count: 4)) // 0.33 s more
+        XCTAssertGreaterThan(run.motion.height(at: 0.2), 0.3)
+        run.feed(Array(repeating: 0, count: 24)) // 2 s of silence
+        XCTAssertLessThan(run.motion.height(at: 0.5), 0.1)
+    }
+
+    /// The drum turns faster with the syllables, but its speed never jumps (a sudden speed-up
+    /// read as a jerk, `STRANDS-FEEDBACK.md`).
+    func testDrumSpeedFollowsTheVoiceSmoothly() throws {
+        var run = Run()
+        var last = run.motion.turn, jump: CGFloat = 0, fastest: CGFloat = 0
+        for level in try ownerLevels() {
+            run.scale.update(level, elapsed: 1.0 / 12)
+            for _ in 0..<5 {
+                run.now += 1.0 / 60
+                run.motion.step(loudness: run.scale.loudness(level), amplitude: run.scale.amplitude(level), elapsed: 1.0 / 60, now: run.now)
+                jump = max(jump, abs(run.motion.turn - last))
+                fastest = max(fastest, run.motion.turn)
+                last = run.motion.turn
+            }
+        }
+        XCTAssertGreaterThan(fastest, StrandsMotion.silentTurn + 0.4)
+        XCTAssertLessThan(jump, 0.1)
+    }
+
+    /// No trembling (asked 2026-11-21: "a shaking dog", "jelly"): with a held vowel whose detail
+    /// is ragged as the microphone's (a new value every 21 ms) and hiss coming and going, the
+    /// braid's size in the middle does not jitter.
+    func testRaggedVoiceDoesNotTremble() {
+        var run = Run()
+        run.feed(Array(repeating: 0.3, count: 24), record: false)
+        // The same ragged voice every run (random numbers made the test flaky).
+        var seed: UInt64 = 0x9E37_79B9_7F4A_7C15
+        func random() -> CGFloat {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return CGFloat(seed >> 11) / CGFloat(1 << 53)
+        }
+        var amplitude: CGFloat = 0.5, nextDetail: CFTimeInterval = 0
+        var heights: [CGFloat] = []
+        for frame in 0..<240 {
+            run.now += 1.0 / 60
+            if run.now >= nextDetail {
+                amplitude = 0.38 + 0.24 * random()
+                nextDetail = run.now + 0.021
+            }
+            run.motion.step(loudness: 0.7, amplitude: amplitude, hiss: frame % 20 < 6 ? 1 : 0, elapsed: 1.0 / 60, now: run.now)
+            heights.append(run.motion.height(at: 0.5))
+        }
+        // The jitter: how far the size strays from its own average over a tenth of a second,
+        // in points of a 13 pt half height. Under half a point it does not show.
+        var jitter: CGFloat = 0
+        for index in 3..<(heights.count - 3) {
+            let average = heights[(index - 3)...(index + 3)].reduce(0, +) / 7
+            jitter = max(jitter, abs(heights[index] - average) * 13)
+        }
+        XCTAssertLessThan(jitter, 0.5)
+    }
+
+    /// Hiss makes the strands shimmer, and stops with it.
+    func testHissShimmers() {
+        var run = Run()
+        run.feed(Array(repeating: 0.3, count: 12))
+        XCTAssertEqual(run.motion.fizz, 0)
+        for _ in 0..<12 {
+            run.now += 1.0 / 60
+            run.motion.step(loudness: 0.7, amplitude: 0.5, hiss: 1, elapsed: 1.0 / 60, now: run.now)
+        }
+        XCTAssertGreaterThan(run.motion.fizz, 0.9)
+        run.feed(Array(repeating: 0.3, count: 12))
+        XCTAssertLessThan(run.motion.fizz, 0.05)
+    }
+
+    /// The microphone's hiss measure: a voice-like tone is none, noise (as "с") is hiss.
+    func testHissMeasure() {
+        let tone = (0..<340).map { Float(0.1 * sin(2 * Double.pi * 180 * Double($0) / 16_000)) }
+        var generator = SystemRandomNumberGenerator()
+        let noise = (0..<340).map { _ in Float.random(in: -0.1...0.1, using: &generator) }
+        XCTAssertLessThan(tone.withUnsafeBufferPointer { AudioRecorder.hiss(of: $0) }, 0.05)
+        XCTAssertGreaterThan(noise.withUnsafeBufferPointer { AudioRecorder.hiss(of: $0) }, 0.8)
+        XCTAssertEqual((tone + tone + tone + tone).withUnsafeBufferPointer { AudioRecorder.details(of: $0) }.count, 4)
+    }
+
+    /// "Д-д-д": every sudden sound sends a pulse.
     func testEachConsonantHits() {
         let result = run((0..<120).map { $0 % 4 == 0 ? 0.36 : 0.05 })
-        let perSecond = Double(result.motion.hits) / result.seconds
-        XCTAssertGreaterThan(perSecond, 2)
-        XCTAssertGreaterThan(result.burst.max() ?? 0, 0.6)
+        XCTAssertGreaterThan(Double(result.run.motion.hits) / result.seconds, 2)
+        XCTAssertGreaterThan(result.run.burst.max() ?? 0, 0.6)
     }
 
-    /// The owner's speech: hits now and then, not on every syllable (they read as noise then).
-    func testOwnerSpeechHitsNowAndThen() throws {
-        let own = try ownerLevels()
-        for levels in [own, own.map { $0 > 0 ? $0 + 0.25 : 0.1 }, own.map { $0 > 0 ? max(0, $0 - 0.1) : 0 }] {
+    /// The owner's speech: the braid open through it, pulses now and then, not on every syllable.
+    func testOwnerSpeechKeepsTheBraidOpen() throws {
+        for levels in [try ownerLevels(), try ownerLevels().map { $0 > 0 ? $0 + 0.25 : 0.1 }] {
             let result = run(levels)
-            let perSecond = Double(result.motion.hits) / result.seconds
+            let perSecond = Double(result.run.motion.hits) / result.seconds
             XCTAssertGreaterThan(perSecond, 0.2)
-            XCTAssertLessThan(perSecond, 1.3)
-            XCTAssertLessThan(median(result.burst), 0.3)
-            XCTAssertGreaterThan(median(result.speech), 0.4) // never flat while speaking (0.24.0 was)
+            XCTAssertLessThan(perSecond, 1.5)
+            XCTAssertGreaterThan(median(result.run.open), 0.4)
         }
+    }
+
+    /// The voice's dynamics show (asked 2026-11-22: "too smooth, doesn't show the dynamics"):
+    /// through the owner's speech the braid's size in the middle swings widely with the
+    /// syllables, not just open while speaking.
+    func testSyllablesShow() throws {
+        var run = Run()
+        run.feed(try ownerLevels(), record: false)
+        var heights: [CGFloat] = []
+        for level in try ownerLevels() {
+            run.scale.update(level, elapsed: 1.0 / 12)
+            for _ in 0..<5 {
+                run.now += 1.0 / 60
+                run.motion.step(loudness: run.scale.loudness(level), amplitude: run.scale.amplitude(level), elapsed: 1.0 / 60, now: run.now)
+                if level > 0.1 { heights.append(run.motion.height(at: 0.5)) }
+            }
+        }
+        let sorted = heights.sorted()
+        let spread = sorted[sorted.count * 9 / 10] - sorted[sorted.count / 10]
+        XCTAssertGreaterThan(spread, 0.55)
     }
 
     func testPainterDrawsTheField() {
         var motion = StrandsMotion()
-        motion.step(value: 0.7, elapsed: 1.0 / 60, now: 0)
-        let image = StrandsPainter(size: CGSize(width: 180, height: 36), scale: 2).image(motion, now: 0)
-        XCTAssertEqual(image?.width, 360)
-        XCTAssertEqual(image?.height, 72)
+        motion.step(loudness: 0.7, amplitude: 0.5, elapsed: 1.0 / 60, now: 0)
+        let image = StrandsPainter(size: CGSize(width: 120, height: 30), scale: 2).image(motion, now: 0)
+        XCTAssertEqual(image?.width, 240)
+        XCTAssertEqual(image?.height, 60)
+    }
+}
+
+final class LiveWordsTests: XCTestCase {
+    func testKeptWordsIgnorePunctuationCaseAndYo() {
+        let old = LiveWords.split("привет это проверка ещё")
+        let new = LiveWords.split("Привет, это проверка еще раз.")
+        XCTAssertEqual(LiveWords.kept(old, new), 4)
+    }
+
+    func testChangedWordEndsWhatIsKept() {
+        let old = LiveWords.split("слова появ")
+        let new = LiveWords.split("слова появляются прямо")
+        XCTAssertEqual(LiveWords.kept(old, new), 1)
+        XCTAssertEqual(LiveWords.kept([], new), 0)
+        XCTAssertEqual(LiveWords.kept(new, []), 0)
+    }
+
+    func testSplitDropsExtraSpaces() {
+        XCTAssertEqual(LiveWords.split("  два\n слова "), ["два", "слова"])
+    }
+
+    @MainActor func testDemoTextGrows() {
+        XCTAssertEqual(Indicator.demoText(0), "")
+        XCTAssertEqual(LiveWords.split(Indicator.demoText(2)).count, 2)
+        XCTAssertGreaterThan(LiveWords.split(Indicator.demoText(10)).count, 10)
     }
 }
