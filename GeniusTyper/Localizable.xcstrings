@@ -1,7 +1,3463 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
-
+    "" : {
+      "shouldTranslate" : false
+    },
+    " (Caps Lock: %lld, посреди слова: %lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (Caps Lock: %lld, mid-word: %lld)"
+          }
+        }
+      }
+    },
+    " (отменено: %lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (undone: %lld)"
+          }
+        }
+      }
+    },
+    " (после пробела: %lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (after the space: %lld)"
+          }
+        }
+      }
+    },
+    " · Esc отменяет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · Esc cancels"
+          }
+        }
+      }
+    },
+    "%@ · доступна %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ available"
+          }
+        }
+      }
+    },
+    "%@ · проверено %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · checked %@"
+          }
+        }
+      }
+    },
+    "%@ · проверяю…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · checking…"
+          }
+        }
+      }
+    },
+    "%@ · скачиваю обновление…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · downloading the update…"
+          }
+        }
+      }
+    },
+    "%@ · устанавливаю…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · installing…"
+          }
+        }
+      }
+    },
+    "%@ занято другим приложением: выберите другое сочетание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is taken by another app: choose another shortcut"
+          }
+        }
+      }
+    },
+    "%@ и ещё %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and %lld more"
+          }
+        }
+      }
+    },
+    "%@ ответил ошибкой %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ returned error %lld"
+          }
+        }
+      }
+    },
+    "%@ — диктовка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — dictation"
+          }
+        }
+      }
+    },
+    "%@ — последняя" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — latest"
+          }
+        }
+      }
+    },
+    "%@ — рекомендуется" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — recommended"
+          }
+        }
+      }
+    },
+    "%@: %lld" : {
+      "shouldTranslate" : false
+    },
+    "%@: ключ не подошёл" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the key was rejected"
+          }
+        }
+      }
+    },
+    "%@: нет денег на счёте или лимит" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no credit left or rate limited"
+          }
+        }
+      }
+    },
+    "%@: нет ключа, пока Parakeet Ultra на этом Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no key yet, Parakeet Ultra on this Mac meanwhile"
+          }
+        }
+      }
+    },
+    "%lld МБ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB"
+          }
+        }
+      }
+    },
+    "%lld дней" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld из %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld"
+          }
+        }
+      }
+    },
+    "%lld мин" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld симв." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld chars"
+          }
+        }
+      }
+    },
+    "%lld сл." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld words"
+          }
+        }
+      }
+    },
+    "%lld ч %lld мин" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h %lld min"
+          }
+        }
+      }
+    },
+    "%lld — терминалы, редакторы кода и ваши" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld — terminals, code editors and yours"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "shouldTranslate" : false
+    },
+    "(пробелы)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(spaces)"
+          }
+        }
+      }
+    },
+    "**⇧ + пробел** — не исправлять это слово · **Caps Lock** сразу после исправления — отменить его" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧ + Space** — leave this word as typed · **Caps Lock** right after a fix — undo it"
+          }
+        }
+      }
+    },
+    "1 год" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year"
+          }
+        }
+      }
+    },
+    "1 день" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 day"
+          }
+        }
+      }
+    },
+    "3 дня" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 days"
+          }
+        }
+      }
+    },
+    "7 дней" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days"
+          }
+        }
+      }
+    },
+    "Esc отменяет запись" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc cancels the recording"
+          }
+        }
+      }
+    },
+    "Genius Typer — настройки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genius Typer — Settings"
+          }
+        }
+      }
+    },
+    "Genius Typer: запись" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genius Typer: recording"
+          }
+        }
+      }
+    },
+    "Genius Typer: распознавание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genius Typer: transcribing"
+          }
+        }
+      }
+    },
+    "GitHub ответил %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub returned %lld"
+          }
+        }
+      }
+    },
+    "Moondream на основе NVIDIA v3 · ~630 МБ · Neural Engine · 25 языков, язык определяет сама" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moondream's, based on NVIDIA v3 · ~630 MB · Neural Engine · 25 languages, detects the language itself"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra на этом Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra on this Mac"
+          }
+        }
+      }
+    },
+    "https://example.com/v1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://example.com/v1"
+          }
+        }
+      }
+    },
+    "~470 МБ на диске. Больше не используется: Ultra точнее при той же скорости" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~470 MB on disk. No longer used: Ultra is more accurate at the same speed"
+          }
+        }
+      }
+    },
+    "«%@»" : {
+      "shouldTranslate" : false
+    },
+    "«ghbdtn» → «привет»: слово, набранное не в той раскладке, перепечатывается после пробела" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“ghbdtn” → “привет”: a word typed in the wrong layout is retyped after the space"
+          }
+        }
+      }
+    },
+    "«еще» → «ещё», только где ё точно нужна (не в «все», «узнаем»)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“еще” → “ещё”, only where ё is always right (never in “все”, “узнаем”)"
+          }
+        }
+      }
+    },
+    "Адрес" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "Анимация" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation"
+          }
+        }
+      }
+    },
+    "Архив обновления не распаковался: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update archive did not unpack: %@"
+          }
+        }
+      }
+    },
+    "Без анимации" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No animation"
+          }
+        }
+      }
+    },
+    "Без звуков" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sounds"
+          }
+        }
+      }
+    },
+    "Без значка всё продолжает работать; настройки открываются повторным запуском из Spotlight или Finder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the icon everything keeps working; open the app again from Spotlight or Finder for the settings"
+          }
+        }
+      }
+    },
+    "Без него текст не исправляется" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without it no text is fixed"
+          }
+        }
+      }
+    },
+    "Более старые удалятся без возврата, вместе со статистикой за то время." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older ones will be deleted for good, with their statistics."
+          }
+        }
+      }
+    },
+    "Больше не исправлять это слово?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never fix this word again?"
+          }
+        }
+      }
+    },
+    "Брюс Всемогущий" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruce Almighty"
+          }
+        }
+      }
+    },
+    "Буфер обмена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipboard"
+          }
+        }
+      }
+    },
+    "Быстрее всех, есть бесплатный лимит" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fastest, has a free tier"
+          }
+        }
+      }
+    },
+    "В архиве версия %@, а не %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive has version %@, not %@"
+          }
+        }
+      }
+    },
+    "В архиве обновления другое приложение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update archive holds another app"
+          }
+        }
+      }
+    },
+    "В архиве обновления нет Genius Typer.app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update archive has no Genius Typer.app"
+          }
+        }
+      }
+    },
+    "В журнал пишутся только раскладки, длины слов и действия, без текста." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The journal keeps only layouts, word lengths and actions, never text."
+          }
+        }
+      }
+    },
+    "В исключения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to exceptions"
+          }
+        }
+      }
+    },
+    "В окне: **⏎** вставить · **⌥⏎** только скопировать · **⇧⏎** без оформления · **⌥1…9** · **⌥⌫** удалить · **Tab** — вкладка «Диктовки»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the window: **⏎** paste · **⌥⏎** copy only · **⇧⏎** plain text · **⌥1…9** · **⌥⌫** delete · **Tab** — the Dictations tab"
+          }
+        }
+      }
+    },
+    "В последнем релизе нет архива Genius Typer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest release has no Genius Typer archive"
+          }
+        }
+      }
+    },
+    "Версия %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "Версия %@ не новее установленной" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ is not newer than the installed one"
+          }
+        }
+      }
+    },
+    "Включить…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On…"
+          }
+        }
+      }
+    },
+    "Включён в «%@» (поле пароля?). Пока он включён, Caps Lock и Esc не работают" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On in “%@” (a password field?). While it is on, Caps Lock and Esc do not work"
+          }
+        }
+      }
+    },
+    "Все диктовки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All dictations"
+          }
+        }
+      }
+    },
+    "Всегда" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forever"
+          }
+        }
+      }
+    },
+    "Вставьте ключ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste your %@ key"
+          }
+        }
+      }
+    },
+    "Вся история…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All History…"
+          }
+        }
+      }
+    },
+    "Всё время" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All time"
+          }
+        }
+      }
+    },
+    "Всё скопированное хранится на этом Mac; пароли и данные из менеджеров паролей — нет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything copied stays on this Mac; passwords and password manager data are never kept"
+          }
+        }
+      }
+    },
+    "Выбрать в Finder…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose in Finder…"
+          }
+        }
+      }
+    },
+    "Выгружать из памяти" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unload from memory"
+          }
+        }
+      }
+    },
+    "Выключено — на значке только язык, крупно" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off — the icon is just the language, large"
+          }
+        }
+      }
+    },
+    "Выключено: ничего не исправляется и не пишется в журнал" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: nothing is fixed or written to the journal"
+          }
+        }
+      }
+    },
+    "Выключено: скопированное не сохраняется" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: nothing copied is kept"
+          }
+        }
+      }
+    },
+    "Говорите — текст вставляется в приложение, где стоит курсор" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speak — the text is pasted where the cursor is"
+          }
+        }
+      }
+    },
+    "Детектор поймал бы" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The detector would have caught"
+          }
+        }
+      }
+    },
+    "Детектор сработал бы зря" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The detector would have misfired"
+          }
+        }
+      }
+    },
+    "Диктовка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation"
+          }
+        }
+      }
+    },
+    "Диктовка выключена: новые тексты сюда не попадают." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation is off: no new texts come here."
+          }
+        }
+      }
+    },
+    "Диктовки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictations"
+          }
+        }
+      }
+    },
+    "Диктовок пока нет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dictations yet"
+          }
+        }
+      }
+    },
+    "Диктовок: %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictations: %lld · %@"
+          }
+        }
+      }
+    },
+    "Добавить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "Добавить ключ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Key"
+          }
+        }
+      }
+    },
+    "Доступна версия %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ is available"
+          }
+        }
+      }
+    },
+    "Другой сервис" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other service"
+          }
+        }
+      }
+    },
+    "Его не отпустил экран входа. Заблокируйте и разблокируйте экран (⌃⌘Q)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The login window kept it. Lock and unlock the screen (⌃⌘Q)"
+          }
+        }
+      }
+    },
+    "Есть" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granted"
+          }
+        }
+      }
+    },
+    "Ещё отменённые раньше исправления (без текста): %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also fixes undone earlier (no text kept): %lld"
+          }
+        }
+      }
+    },
+    "Её можно будет скачать снова. Без неё диктовка работает только через интернет." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can download it again. Without it dictation works only over the internet."
+          }
+        }
+      }
+    },
+    "Завершить %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit %@"
+          }
+        }
+      }
+    },
+    "Завершить Genius Typer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Genius Typer"
+          }
+        }
+      }
+    },
+    "Загружается…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        }
+      }
+    },
+    "Загружаю список моделей…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the model list…"
+          }
+        }
+      }
+    },
+    "Загрузка прервалась" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download stopped"
+          }
+        }
+      }
+    },
+    "Заменить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        }
+      }
+    },
+    "Заменяет системный значок языка: его можно убрать в Системных настройках → Клавиатура → Источники ввода" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces the system's input menu: you can hide that one in System Settings → Keyboard → Input Sources"
+          }
+        }
+      }
+    },
+    "Записей: %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entries: %lld · %@"
+          }
+        }
+      }
+    },
+    "Записывать слова исправлений" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the words of fixes"
+          }
+        }
+      }
+    },
+    "Запись и вставка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording and Pasting"
+          }
+        }
+      }
+    },
+    "Запускать Genius Typer при входе в систему, чтобы всё работало и после перезагрузки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Genius Typer at login, so everything works after a restart"
+          }
+        }
+      }
+    },
+    "Запускать при входе" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at Login"
+          }
+        }
+      }
+    },
+    "Запущен Maccy: он тоже открывается по ⇧⌘C и перехватывает это сочетание. Закройте его или выберите другое" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maccy is running: it also opens with ⇧⌘C and takes the shortcut. Quit it or choose another one"
+          }
+        }
+      }
+    },
+    "Запущенные" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        }
+      }
+    },
+    "Звук не покидает Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The audio never leaves the Mac."
+          }
+        }
+      }
+    },
+    "Звук отправляется провайдеру, ключ хранится в связке ключей macOS. Если сервис не ответит или ключа нет, диктовка распознаётся на этом Mac (Parakeet Ultra), когда модель скачана." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The audio goes to the provider; the key is kept in the macOS Keychain. If the service fails or there is no key, the dictation is transcribed on this Mac (Parakeet Ultra) when the model is downloaded."
+          }
+        }
+      }
+    },
+    "Звуки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sounds"
+          }
+        }
+      }
+    },
+    "Здесь появится скопированное" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you copy will appear here"
+          }
+        }
+      }
+    },
+    "Здесь появятся надиктованные тексты" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your dictated texts will appear here"
+          }
+        }
+      }
+    },
+    "Значок в строке меню" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Bar Icon"
+          }
+        }
+      }
+    },
+    "Из списка %@: только модели для распознавания речи" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@'s list: speech recognition models only"
+          }
+        }
+      }
+    },
+    "Изменить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        }
+      }
+    },
+    "Изменить…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit…"
+          }
+        }
+      }
+    },
+    "Изображение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "Изображение %lld × %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image %lld × %lld"
+          }
+        }
+      }
+    },
+    "Индикатор" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicator"
+          }
+        }
+      }
+    },
+    "Исключения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exceptions"
+          }
+        }
+      }
+    },
+    "Исправил Caps Lock посреди слова" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed with Caps Lock mid-word"
+          }
+        }
+      }
+    },
+    "Исправил опечаток" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typos fixed"
+          }
+        }
+      }
+    },
+    "Исправил раскладку вручную" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout fixed by hand"
+          }
+        }
+      }
+    },
+    "Исправлено автоматически" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed automatically"
+          }
+        }
+      }
+    },
+    "Исправлять раскладку" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix the Layout"
+          }
+        }
+      }
+    },
+    "Исправлять текст" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix Text"
+          }
+        }
+      }
+    },
+    "История" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
+    "История буфера выключена: скопированное не сохраняется." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipboard history is off: nothing copied is kept."
+          }
+        }
+      }
+    },
+    "История диктовок" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation History"
+          }
+        }
+      }
+    },
+    "История диктовок…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation History…"
+          }
+        }
+      }
+    },
+    "История пуста" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The history is empty"
+          }
+        }
+      }
+    },
+    "Как в системе" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As in the System"
+          }
+        }
+      }
+    },
+    "Как индикатор показывает громкость голоса" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the indicator shows your voice's loudness"
+          }
+        }
+      }
+    },
+    "Клавиша" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        }
+      }
+    },
+    "Клавиши не видны: защищённый ввод" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys hidden: Secure Input"
+          }
+        }
+      }
+    },
+    "Ключ API" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key"
+          }
+        }
+      }
+    },
+    "Ключ API (если нужен)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key (if needed)"
+          }
+        }
+      }
+    },
+    "Когда клавиатурой и мышью не пользовались 2 минуты и ничего не диктуется; Genius Typer перезапустится" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the keyboard and mouse have been idle for 2 minutes and nothing is being dictated; Genius Typer restarts"
+          }
+        }
+      }
+    },
+    "Когда слова на лету выключены: как индикатор показывает громкость голоса" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the live words off: how the indicator shows your voice's loudness"
+          }
+        }
+      }
+    },
+    "Кот в парике" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cat in a Wig"
+          }
+        }
+      }
+    },
+    "Левый ⇧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left ⇧"
+          }
+        }
+      }
+    },
+    "Левый ⌃" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left ⌃"
+          }
+        }
+      }
+    },
+    "Левый ⌘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left ⌘"
+          }
+        }
+      }
+    },
+    "Левый ⌥" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left ⌥"
+          }
+        }
+      }
+    },
+    "Линия" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "Любой сервис, совместимый с OpenAI, по своему адресу" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any OpenAI-compatible service at its own address"
+          }
+        }
+      }
+    },
+    "Месяц" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        }
+      }
+    },
+    "Микрофон" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        }
+      }
+    },
+    "Микрофон не запустился" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone did not start"
+          }
+        }
+      }
+    },
+    "Много моделей по одному ключу" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Many models with one key"
+          }
+        }
+      }
+    },
+    "Модели GPT-4o для речи" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPT-4o speech models"
+          }
+        }
+      }
+    },
+    "Модель" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "Модель завершилась с ошибкой" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model stopped with an error"
+          }
+        }
+      }
+    },
+    "Модель не запустилась" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model did not start"
+          }
+        }
+      }
+    },
+    "Модель не скачана — откройте настройки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is not downloaded — open the settings"
+          }
+        }
+      }
+    },
+    "Модель почти всегда пишет «е»: «еще» → «ещё», как при наборе" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model nearly always writes “е”: “еще” → “ещё”, as when typing"
+          }
+        }
+      }
+    },
+    "Модель скачивается: %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the model: %lld%%"
+          }
+        }
+      }
+    },
+    "Мониторинг ввода" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input Monitoring"
+          }
+        }
+      }
+    },
+    "На GitHub ещё нет релизов" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No releases on GitHub yet"
+          }
+        }
+      }
+    },
+    "На этом Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On This Mac"
+          }
+        }
+      }
+    },
+    "На этом Mac, звук никуда не уходит" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac, the audio goes nowhere"
+          }
+        }
+      }
+    },
+    "Надиктованное, которое не вставилось, есть в окне истории буфера (⇧⌘C) на вкладке «Диктовки»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dictation that was not pasted is in the clipboard history window (⇧⌘C), on the Dictations tab."
+          }
+        }
+      }
+    },
+    "Нажмите и введите новое сочетание: нужна ⌘, ⌥ или ⌃. Esc — отмена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click and press a new shortcut: it needs ⌘, ⌥ or ⌃. Esc cancels"
+          }
+        }
+      }
+    },
+    "Нажмите клавишу…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press a key…"
+          }
+        }
+      }
+    },
+    "Нажмите сочетание…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press a shortcut…"
+          }
+        }
+      }
+    },
+    "Нажмите, чтобы скопировать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to copy"
+          }
+        }
+      }
+    },
+    "Название модели" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model name"
+          }
+        }
+      }
+    },
+    "Настройки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Настройки…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "Начало записи, вставка текста, ошибка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start of recording, text pasted, error"
+          }
+        }
+      }
+    },
+    "Не дал исправить (⇧ + пробел)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept as typed (⇧ + Space)"
+          }
+        }
+      }
+    },
+    "Не добавлять" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Add"
+          }
+        }
+      }
+    },
+    "Не исправлять в" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't fix in"
+          }
+        }
+      }
+    },
+    "Не исправлять в приложениях" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Fix in Apps"
+          }
+        }
+      }
+    },
+    "Не предлагать эту версию; о следующей напомню" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't offer this version; the next one will be offered"
+          }
+        }
+      }
+    },
+    "Не следить в" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't watch in"
+          }
+        }
+      }
+    },
+    "Не удалось загрузить модель: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the model: %@"
+          }
+        }
+      }
+    },
+    "Не удалось заменить приложение: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not replace the app: %@"
+          }
+        }
+      }
+    },
+    "Не удалось проверить подпись обновления" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check the update's signature"
+          }
+        }
+      }
+    },
+    "Не удалось скачать обновление: GitHub ответил %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not download the update: GitHub returned %lld"
+          }
+        }
+      }
+    },
+    "Не удалось скачать: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not download: %@"
+          }
+        }
+      }
+    },
+    "Неверный адрес сервиса" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid service address"
+          }
+        }
+      }
+    },
+    "Неделя" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        }
+      }
+    },
+    "Неизвестно" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Нет GeniusTyperEngine в приложении" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GeniusTyperEngine is missing from the app"
+          }
+        }
+      }
+    },
+    "Нет доступа к микрофону" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access to the microphone"
+          }
+        }
+      }
+    },
+    "Нет ключа" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No key"
+          }
+        }
+      }
+    },
+    "Нет ключа API для %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No API key for %@"
+          }
+        }
+      }
+    },
+    "Нет ключа ·" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No key ·"
+          }
+        }
+      }
+    },
+    "Нет микрофона" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No microphone"
+          }
+        }
+      }
+    },
+    "Ни исправлений, ни журнала (менеджеры паролей — по умолчанию)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fixes and no journal (password managers by default)."
+          }
+        }
+      }
+    },
+    "Нити" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strands"
+          }
+        }
+      }
+    },
+    "Ничего не найдено" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found"
+          }
+        }
+      }
+    },
+    "Ничего не распознано" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing recognised"
+          }
+        }
+      }
+    },
+    "Нужен «Универсальный доступ»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility is needed"
+          }
+        }
+      }
+    },
+    "Нужны разрешения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions Needed"
+          }
+        }
+      }
+    },
+    "Обновить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
+    },
+    "Обновить до %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update to %@"
+          }
+        }
+      }
+    },
+    "Обновить список" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh the List"
+          }
+        }
+      }
+    },
+    "Обновление подписано не тем сертификатом — не устанавливаю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update is signed with a different certificate — not installing it"
+          }
+        }
+      }
+    },
+    "Обновления" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
+    "Одно нажатие — другой язык. Заглавные буквы — ⇧ + Caps Lock. Работает, даже когда исправление выключено" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One press — the other language. Capitals — ⇧ + Caps Lock. Works even with fixing off"
+          }
+        }
+      }
+    },
+    "Окно у курсора; сочетание работает в любой раскладке" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A window at the pointer; the shortcut works in any layout"
+          }
+        }
+      }
+    },
+    "Освободится ~470 МБ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~470 MB will be freed."
+          }
+        }
+      }
+    },
+    "Основное" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "Открывать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Открыть" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Открыть журнал" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Journal"
+          }
+        }
+      }
+    },
+    "Отмена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Очистить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Очистить историю буфера?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the clipboard history?"
+          }
+        }
+      }
+    },
+    "Очистить…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear…"
+          }
+        }
+      }
+    },
+    "Ошибка распознавания" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognition error"
+          }
+        }
+      }
+    },
+    "Перезапустить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        }
+      }
+    },
+    "Переключать раскладку клавишей Caps Lock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch the Layout with Caps Lock"
+          }
+        }
+      }
+    },
+    "Переключений раскладки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout switches"
+          }
+        }
+      }
+    },
+    "Переместите Genius Typer в «Программы» и откройте оттуда — тогда он сможет обновляться." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Genius Typer to Applications and open it from there, so it can update itself."
+          }
+        }
+      }
+    },
+    "Персонаж над индикатором печатает, пока вы говорите" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A character above the indicator types while you speak"
+          }
+        }
+      }
+    },
+    "Печать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typing"
+          }
+        }
+      }
+    },
+    "Плотная волна" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dense Wave"
+          }
+        }
+      }
+    },
+    "По моделям" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By model"
+          }
+        }
+      }
+    },
+    "По приложениям" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By app"
+          }
+        }
+      }
+    },
+    "Повторить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
+    "Позже" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "Поиск" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "Поиск по буферу" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the clipboard"
+          }
+        }
+      }
+    },
+    "Поиск по истории" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the history"
+          }
+        }
+      }
+    },
+    "Поиск, копирование, удаление. Быстрее — ⇧⌘C, вкладка «Диктовки»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search, copy, delete. Faster: ⇧⌘C, the Dictations tab"
+          }
+        }
+      }
+    },
+    "Пока выключено, приложение не трогает микрофон и не загружает модель" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While off, the app never touches the microphone or loads the model"
+          }
+        }
+      }
+    },
+    "Пока нет данных" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet"
+          }
+        }
+      }
+    },
+    "Пока пусто" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty for now"
+          }
+        }
+      }
+    },
+    "Показать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "Показывать слова на лету" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Words as You Speak"
+          }
+        }
+      }
+    },
+    "Полоски" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bars"
+          }
+        }
+      }
+    },
+    "Последние исправления (только здесь, не сохраняются)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent fixes (shown here only, never saved)"
+          }
+        }
+      }
+    },
+    "Посреди слова Caps Lock ещё и перепечатывает набранное в другой раскладке, дважды подряд — всю фразу. Это работает, пока включено «Исправлять текст»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mid-word, Caps Lock also retypes what was typed in the other layout; pressed twice, the whole phrase. This works while Fix Text is on."
+          }
+        }
+      }
+    },
+    "Поставлено ё" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ё added"
+          }
+        }
+      }
+    },
+    "Правый ⇧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right ⇧"
+          }
+        }
+      }
+    },
+    "Правый ⌃" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right ⌃"
+          }
+        }
+      }
+    },
+    "Правый ⌘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right ⌘"
+          }
+        }
+      }
+    },
+    "Правый ⌥" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right ⌥"
+          }
+        }
+      }
+    },
+    "Привет! Это проверка живого текста: слова появляются прямо во время диктовки, сначала синими, потом белеют" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello! This is a test of live text: the words appear right while you dictate, blue at first, then white"
+          }
+        }
+      }
+    },
+    "Приложения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        }
+      }
+    },
+    "Пробел" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        }
+      }
+    },
+    "Провайдер" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider"
+          }
+        }
+      }
+    },
+    "Проверить обновления…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
+    "Проверить сейчас" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Now"
+          }
+        }
+      }
+    },
+    "Проверять обновления" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates"
+          }
+        }
+      }
+    },
+    "Пропустить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "Пропущена версия %@ — предлагать снова" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ skipped — offer it again"
+          }
+        }
+      }
+    },
+    "Раз в 6 часов спросить GitHub о новой версии. Больше ничего не отправляется" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask GitHub for a new version every 6 hours. Nothing else is sent"
+          }
+        }
+      }
+    },
+    "Разрешения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "Разрешите Genius Typer в настройках «Объекты входа»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Genius Typer in the Login Items settings"
+          }
+        }
+      }
+    },
+    "Разрешить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        }
+      }
+    },
+    "Раскладка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout"
+          }
+        }
+      }
+    },
+    "Раскладка и ё. Выключено — Caps Lock только переключает раскладку" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout and ё. Off — Caps Lock only switches the layout"
+          }
+        }
+      }
+    },
+    "Раскладку не исправляет, журнал ведётся (терминалы и редакторы кода — по умолчанию)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The layout is not fixed, the journal is kept (terminals and code editors by default)."
+          }
+        }
+      }
+    },
+    "Распознавание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognition"
+          }
+        }
+      }
+    },
+    "Распознаю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribing"
+          }
+        }
+      }
+    },
+    "Распознаю…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribing…"
+          }
+        }
+      }
+    },
+    "Сбросить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
+    "Сегодня" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "Сейчас в памяти (отдельный процесс GeniusTyperEngine)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In memory now (a separate GeniusTyperEngine process)"
+          }
+        }
+      }
+    },
+    "Сейчас не в памяти; загружается за доли секунды, пока вы говорите" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in memory now; loads in a fraction of a second while you speak"
+          }
+        }
+      }
+    },
+    "Сервис не назвал ни одной модели для распознавания речи" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service listed no speech recognition models"
+          }
+        }
+      }
+    },
+    "Сервис с /audio/transcriptions, как у OpenAI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A service with /audio/transcriptions, as OpenAI's"
+          }
+        }
+      }
+    },
+    "Система" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
+    "Скачана" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded"
+          }
+        }
+      }
+    },
+    "Скачанный архив не совпадает с контрольной суммой на GitHub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded archive does not match the checksum on GitHub"
+          }
+        }
+      }
+    },
+    "Скачать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        }
+      }
+    },
+    "Скачиваю…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading…"
+          }
+        }
+      }
+    },
+    "Скопировать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Скрыть на сутки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide for a day"
+          }
+        }
+      }
+    },
+    "Слов" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words"
+          }
+        }
+      }
+    },
+    "Слова" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words"
+          }
+        }
+      }
+    },
+    "Слова на лету" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words as you speak"
+          }
+        }
+      }
+    },
+    "Слова не в той раскладке и ё — сразу после пробела" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words in the wrong layout and ё — right after the space"
+          }
+        }
+      }
+    },
+    "Слова пишутся прямо в индикаторе, пока вы говорите; вставится точный текст всей записи" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The words are written right in the indicator while you speak; the exact text of the whole recording is pasted"
+          }
+        }
+      }
+    },
+    "Слова по дням" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words per day"
+          }
+        }
+      }
+    },
+    "Слова-исключения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exception Words"
+          }
+        }
+      }
+    },
+    "Слово или несколько через запятую" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A word, or several separated by commas"
+          }
+        }
+      }
+    },
+    "Сохранить и проверить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and Check"
+          }
+        }
+      }
+    },
+    "Сохранён · …%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved · …%@"
+          }
+        }
+      }
+    },
+    "Список моделей сервиса или название вручную" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service's model list or a name typed by hand"
+          }
+        }
+      }
+    },
+    "Список появится, когда ключ сохранён" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list appears once the key is saved"
+          }
+        }
+      }
+    },
+    "Ставить ё" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ё"
+          }
+        }
+      }
+    },
+    "Ставить ё в надиктованном" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ё to Dictated Text"
+          }
+        }
+      }
+    },
+    "Старая модель Parakeet v3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old Parakeet v3 model"
+          }
+        }
+      }
+    },
+    "Статистика" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistics"
+          }
+        }
+      }
+    },
+    "Текст в буфере: нет доступа «Универсальный доступ»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text is on the clipboard: no Accessibility access"
+          }
+        }
+      }
+    },
+    "Текст не вставляется" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is not pasted"
+          }
+        }
+      }
+    },
+    "Текущее: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current: %@"
+          }
+        }
+      }
+    },
+    "Только исправленные слова (автоматически, Caps Lock, вручную) и ложные срабатывания, в папку words, %lld дней. Обычный набор не пишется, в терминалах и редакторах кода — тоже." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only fixed words (automatically, with Caps Lock, by hand) and false alarms, in the words folder, for %lld days. Ordinary typing is never written, nor anything in terminals and code editors."
+          }
+        }
+      }
+    },
+    "Только с моделью на этом Mac: с облачным сервисом слов не будет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only with the model on this Mac: a cloud service shows no words"
+          }
+        }
+      }
+    },
+    "Только текст, без звука. Статистика считается по истории: старые диктовки уходят и из неё" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text only, no audio. Statistics come from the history: old dictations leave them too"
+          }
+        }
+      }
+    },
+    "Убрать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Удалить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Удалить Parakeet Ultra с диска?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Parakeet Ultra from the disk?"
+          }
+        }
+      }
+    },
+    "Удалить Parakeet v3 с диска?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Parakeet v3 from the disk?"
+          }
+        }
+      }
+    },
+    "Удалить весь журнал (и слова)?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the whole journal (and the words)?"
+          }
+        }
+      }
+    },
+    "Удалить журнал…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the Journal…"
+          }
+        }
+      }
+    },
+    "Удалить слова" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the Words"
+          }
+        }
+      }
+    },
+    "Удерживайте — диктовка, пока держите. Нажмите коротко — до следующего нажатия." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold — dictate while held. Tap — until the next press."
+          }
+        }
+      }
+    },
+    "Универсальный доступ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility"
+          }
+        }
+      }
+    },
+    "Устанавливать сами" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Automatically"
+          }
+        }
+      }
+    },
+    "Устанавливаю…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing…"
+          }
+        }
+      }
+    },
+    "Файл" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        }
+      }
+    },
+    "Хранится только в настройках Genius Typer, в журнал не попадает." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept only in Genius Typer's settings, never in the journal."
+          }
+        }
+      }
+    },
+    "Хранить диктовки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Dictations"
+          }
+        }
+      }
+    },
+    "Хранить диктовки %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep dictations for %@?"
+          }
+        }
+      }
+    },
+    "Хранить до" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Up To"
+          }
+        }
+      }
+    },
+    "Хранить: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep: %@"
+          }
+        }
+      }
+    },
+    "Хранить: %@ · диктовок: %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep: %@ · dictations: %lld · %@"
+          }
+        }
+      }
+    },
+    "Через интернет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the Internet"
+          }
+        }
+      }
+    },
+    "Что нового" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        }
+      }
+    },
+    "Чтобы видеть нажатия: Caps Lock, исправление раскладки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To see key presses: Caps Lock, layout fixing"
+          }
+        }
+      }
+    },
+    "Чтобы записывать голос для диктовки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To record your voice for dictation"
+          }
+        }
+      }
+    },
+    "Чтобы исправлять текст, вставлять из буфера и надиктованное" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To fix text and paste from the clipboard and dictation"
+          }
+        }
+      }
+    },
+    "Эта копия собрана не из релиза — обновите её так же, как собирали (scripts/install.sh)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy was not built from a release — update it the way you built it (scripts/install.sh)."
+          }
+        }
+      }
+    },
+    "Эти слова никогда не исправляются автоматически. Пишите их так, как печатаете (git, rtl, ок). Регистр не важен." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These words are never fixed automatically. Write them as you type them (git, rtl, ок). Case does not matter."
+          }
+        }
+      }
+    },
+    "Язык" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Язык на значке" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language on the Icon"
+          }
+        }
+      }
+    },
+    "Язык рядом с иконкой" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language Next to the Icon"
+          }
+        }
+      }
+    },
+    "Язык сменится после перезапуска" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language changes after a restart"
+          }
+        }
+      }
+    },
+    "в «%@»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in “%@”"
+          }
+        }
+      }
+    },
+    "диктовок" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dictations"
+          }
+        }
+      }
+    },
+    "дней с диктовкой: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days with dictation: %lld"
+          }
+        }
+      }
+    },
+    "до %lld МБ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up to %lld MB"
+          }
+        }
+      }
+    },
+    "другом приложении" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "another app"
+          }
+        }
+      }
+    },
+    "не нужен, пока диктовка выключена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not needed while dictation is off"
+          }
+        }
+      }
+    },
+    "нет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        }
+      }
+    },
+    "никогда" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "never"
+          }
+        }
+      }
+    },
+    "получить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "get one"
+          }
+        }
+      }
+    },
+    "слов" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words"
+          }
+        }
+      }
+    },
+    "слов в минуту" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words per minute"
+          }
+        }
+      }
+    },
+    "сэкономлено" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saved"
+          }
+        }
+      }
+    },
+    "флаг" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flag"
+          }
+        }
+      }
+    },
+    "через %lld мин" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "after %lld min"
+          }
+        }
+      }
+    },
+    "через час" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "after an hour"
+          }
+        }
+      }
+    },
+    "ё в надиктованном" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ё in dictation"
+          }
+        }
+      }
+    },
+    "⌥%lld" : {
+      "shouldTranslate" : false
+    },
+    "⏎ вставить · ⌥⏎ скопировать · ⇧⏎ без форматирования · ⌥⌫ удалить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⏎ paste · ⌥⏎ copy · ⇧⏎ plain text · ⌥⌫ delete"
+          }
+        }
+      }
+    },
+    "⏎ вставить · ⌥⏎ скопировать · ⌥⌫ удалить · Tab — буфер" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⏎ paste · ⌥⏎ copy · ⌥⌫ delete · Tab — clipboard"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

@@ -17,9 +17,9 @@ final class MenuBarIcon: ObservableObject {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .none: "нет"
+            case .none: String(localized: "нет")
             case .text: "RU / EN"
-            case .flag: "флаг"
+            case .flag: String(localized: "флаг")
             }
         }
     }
@@ -178,7 +178,7 @@ final class StatusItemController: NSObject {
         // Variable length: the layout text or flag (a choice in the settings) is wider than a symbol.
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.menuItems = menuItems
-        quitTitle = "Завершить \(title)"
+        quitTitle = String(localized: "Завершить \(title)")
         super.init()
         statusItem.behavior = .removalAllowed
         MenuBarIcon.shared.attach(statusItem, symbol: image)

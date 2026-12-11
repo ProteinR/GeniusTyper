@@ -220,7 +220,12 @@ final class Indicator {
         pill.frame = NSRect(x: ((size.width - pillSize.width) / 2).rounded(), y: 0, width: pillSize.width, height: pillSize.height)
         pill.placeBars()
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
+        // `-indicatorScreen builtin` (a launch argument, for recording the README's pictures on a
+        // Retina screen): the Mac's own screen instead of the one with the pointer.
+        let named = UserDefaults.standard.string(forKey: "indicatorScreen") == "builtin"
+            ? NSScreen.screens.first { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID).map { CGDisplayIsBuiltin($0) != 0 } ?? false }
+            : nil
+        let screen = named ?? NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
         let visible = screen?.visibleFrame ?? .zero
         let frame = NSRect(x: (visible.midX - size.width / 2).rounded(), y: visible.minY + 24, width: size.width, height: size.height)
         panel.setFrame(frame, display: true)

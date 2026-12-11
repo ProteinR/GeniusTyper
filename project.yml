@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.27.2"
-    CURRENT_PROJECT_VERSION: "65"
+    MARKETING_VERSION: "0.28.0"
+    CURRENT_PROJECT_VERSION: "66"
     # No Apple Developer account: ad-hoc signing, no hardened runtime (scripts/install.sh re-signs
     # with the local certificate so the Input Monitoring permission survives rebuilds).
     DEVELOPMENT_TEAM: ""
@@ -47,7 +47,7 @@ targets:
         CFBundleDisplayName: Genius Typer
         CFBundleDevelopmentRegion: ru
         # English is planned: add translations to Localizable.xcstrings and "en" here.
-        CFBundleLocalizations: [ru]
+        CFBundleLocalizations: [ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity

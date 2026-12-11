@@ -75,6 +75,12 @@ account = the engine (`groq`, `openAI`, `openRouter`, `custom`).
 | `iconShowsSymbol` | bool | `true` | The "G" icon. |
 | `iconLanguageMark` | string | `none` | Current language on the icon: `none`, `text` (RU / EN), `flag`. |
 
+## Interface language (Основное → Язык)
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `AppleLanguages` | array | absent | The app's own language: absent = as the system, `(en)` English, `(ru)` Russian. Read at launch. |
+
 ## Updates (Основное → Обновления)
 
 | Key | Type | Default | Meaning |

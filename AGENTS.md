@@ -409,11 +409,16 @@ returns `eventNotHandledErr` for the others (otherwise the first handler swallow
   `TelegramPostbox`, the helper's `senders` mode, SQLCipher, the `voices*` settings (left unused
   in old defaults) and `voice-texts.json` (left on disk where it was, never read). The owner
   declined importing TypeWhisper's history (2026-10-26).
-- **App language**: architecture only. Strings go through `String(localized:)` /
-  `LocalizedStringKey`; `Localizable.xcstrings` (source ru) is still empty: Xcode fills it with the
-  strings when the project is built in the IDE (xcodebuild does not). To add English,
-  translate there, add "en" to `CFBundleLocalizations` and enable the menu item (MeetRec's
-  `AppLanguage` shows the restart flow).
+- **App language** (0.28.0, asked 2026-12-11 so the README's pictures could be in English): Russian
+  in the code as the key (`String(localized:)`, `LocalizedStringKey`), English in
+  `Localizable.xcstrings` (source ru, 348 keys). `scripts/l10n.py sync` builds into `build/dd-l10n`
+  and collects the keys from the `.stringsdata` (delete `build/` after), `merge <file.json>` adds
+  translations (`{"ключ": "English"}` or `{"plural": {"en": {"one", "other"}}}`), `check` must say
+  0 without English. Основное → Система → Язык (`AppLanguage.swift`, MeetRec's): as the system /
+  Русский / English, written to the app's own `AppleLanguages`, "Перезапустить" when it differs.
+  Pitfall: `Text(someString)` is verbatim, so a Russian literal passed as a `String` (a `title:`
+  parameter, a ternary, `NSMenuItem(title:)`) needs `String(localized:)`, or it stays Russian.
+  Check the English UI with `--open-settings … -AppleLanguages "(en)"`.
 
 Not needed (TypeWhisper features left out on purpose): workflows, logins, file transcription,
 recorder, speakers, dictionary, snippets, translation, sync, plugins.
@@ -438,6 +443,8 @@ Dictation checks: - `scripts/test.sh` also runs these unit tests (hybrid key, sh
 - `--live-text-test <audio>`: the audio played as a live dictation (old pill, new pill, words
   without the model, the model on the whole recording, the real previews), app and helper CPU and
   footprint for each; `-liveTextTestSeconds`, `-liveTextTestRounds`, `-liveTextTestMode <prefix>`.
+- `-indicatorScreen builtin`: the pill on the Mac's own screen instead of the one with the pointer
+  (for recording the README's pictures on the Retina screen).
 - `--indicator-test`: the pill in each level style, then with each animation, 12 s each (speech at
   the owner's levels, then quiet), two rounds; logs the app's CPU and footprint for each.
 - `--dictation-stress-test`: three rounds of every settings page plus load/transcribe/unload of the model,
@@ -450,6 +457,21 @@ Sounds: start = own two short bass notes up a fourth (165 → 220 Hz) `GeniusTyp
 sine tap at 740 Hz `GeniusTyper/Dictation/Sounds/success.wav` (`scripts/make-sounds.swift`, in the spirit of
 Claude's voice-mode sounds; a brighter C6 bell with overtones was too sharp for the owner, and
 system Pop sounded like a failure, so Pop now means nothing recognised / error), Esc = Funk.
+
+## README pictures
+
+`docs/images/`: `hero.gif` (16 s: layout fix, dictation, numbers, end card), `dictation.gif`
+(Russian then English with a live CPU card), `indicators.gif` (six looks of the pill),
+`settings.gif` (English settings pages). Made on 2026-12-11 in the style of a dark product promo
+(black, faint glow and grid, kinetic headline words, small mono labels, cards, big counters):
+the pill is recorded for real with `screencapture -v` on the Retina screen over a dark backdrop
+window (`-indicatorScreen builtin`, `--live-text-test` with `say -v Milena` / `say -v Daniel`
+speech, `--indicator-test` for the styles; CPU sampled with `ps` meanwhile), the frames are composed
+by a CoreGraphics script at 1280×720 and turned into GIFs with ffmpeg (palettegen, bayer dither,
+128 colours, 960 px, 15 fps: 1.5–4 MB each). Settings: `--open-settings <page> [sub]
+-AppleLanguages "(en)" -userExceptions ""` (the owner's exception words stay out), captured with
+`screencapture -o -l <window>`. Never record the owner's voice, clipboard or history for them; the
+scripts are not kept in the repository.
 
 ## Public repository
 

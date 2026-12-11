@@ -21,7 +21,7 @@ enum ExceptionsEditor {
     private static func make() -> NSWindow {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 460),
                               styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        window.title = "Исключения"
+        window.title = String(localized: "Исключения")
         window.isReleasedWhenClosed = false
         return window
     }
@@ -98,13 +98,13 @@ private struct AppsTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             AppListSection(
-                title: "Не исправлять в",
-                note: "Раскладку не исправляет, журнал ведётся (терминалы и редакторы кода — по умолчанию).",
+                title: String(localized: "Не исправлять в"),
+                note: String(localized: "Раскладку не исправляет, журнал ведётся (терминалы и редакторы кода — по умолчанию)."),
                 apps: observer.autoOffApps,
                 set: { observer.setAutoOff($0, $1) })
             AppListSection(
-                title: "Не следить в",
-                note: "Ни исправлений, ни журнала (менеджеры паролей — по умолчанию).",
+                title: String(localized: "Не следить в"),
+                note: String(localized: "Ни исправлений, ни журнала (менеджеры паролей — по умолчанию)."),
                 apps: observer.excludedApps,
                 set: { observer.setExcluded($0, $1) })
         }

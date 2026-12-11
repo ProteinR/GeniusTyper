@@ -12,6 +12,7 @@ struct GeneralPage: View {
     var body: some View {
         Form {
             Section("Система") {
+                LanguageRow()
                 LoginItemToggle()
                 Toggle(isOn: $icon.isShown) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -97,11 +98,11 @@ struct TypingPage: View {
             Section {
                 Toggle(isOn: $observer.autoFix) {
                     TiledLabel(symbol: "character.cursor.ibeam", tint: .indigo, title: "Исправлять раскладку",
-                               detail: "«ghbdtn» → «привет»: слово, набранное не в той раскладке, перепечатывается после пробела")
+                               detail: String(localized: "«ghbdtn» → «привет»: слово, набранное не в той раскладке, перепечатывается после пробела"))
                 }
                 Toggle(isOn: $observer.yoFix) {
                     TiledLabel(symbol: "textformat", tint: .green, title: "Ставить ё",
-                               detail: "«еще» → «ещё», только где ё точно нужна (не в «все», «узнаем»)")
+                               detail: String(localized: "«еще» → «ещё», только где ё точно нужна (не в «все», «узнаем»)"))
                 }
                 LabeledContent {
                     Button("Изменить…") { ExceptionsEditor.show(.apps) }
@@ -122,7 +123,7 @@ struct TypingPage: View {
             Section {
                 Toggle(isOn: $observer.capsLockSwitching) {
                     TiledLabel(symbol: "capslock.fill", tint: .blue, title: "Переключать раскладку клавишей Caps Lock",
-                               detail: "Одно нажатие — другой язык. Заглавные буквы — ⇧ + Caps Lock. Работает, даже когда исправление выключено")
+                               detail: String(localized: "Одно нажатие — другой язык. Заглавные буквы — ⇧ + Caps Lock. Работает, даже когда исправление выключено"))
                 }
             } footer: {
                 if observer.capsLockSwitching {
@@ -138,14 +139,14 @@ struct TypingPage: View {
 
     private var appsSummary: String {
         let count = observer.autoOffApps.count
-        return count == 0 ? "нет" : "\(count) — терминалы, редакторы кода и ваши"
+        return count == 0 ? String(localized: "нет") : String(localized: "\(count) — терминалы, редакторы кода и ваши")
     }
 
     private var wordsSummary: String {
         let words = observer.userExceptions.words
-        if words.isEmpty { return "нет" }
+        if words.isEmpty { return String(localized: "нет") }
         let shown = words.prefix(6).joined(separator: ", ")
-        return words.count > 6 ? "\(shown) и ещё \(words.count - 6)" : shown
+        return words.count > 6 ? String(localized: "\(shown) и ещё \(words.count - 6)") : shown
     }
 }
 
@@ -175,7 +176,7 @@ struct ClipboardPage: View {
                     }
                 } label: {
                     TiledLabel(symbol: "command", tint: .teal, title: "Открывать",
-                               detail: "Окно у курсора; сочетание работает в любой раскладке")
+                               detail: String(localized: "Окно у курсора; сочетание работает в любой раскладке"))
                 }
                 if maccyRunning {
                     Label("Запущен Maccy: он тоже открывается по ⇧⌘C и перехватывает это сочетание. Закройте его или выберите другое",
@@ -211,7 +212,7 @@ private struct HotKeyRecorder: View {
     @State private var monitor: Any?
 
     var body: some View {
-        Button(recording ? "Нажмите сочетание…" : clipboard.hotKey.title) {
+        Button(recording ? String(localized: "Нажмите сочетание…") : clipboard.hotKey.title) {
             recording ? stop() : start()
         }
         .help("Нажмите и введите новое сочетание: нужна ⌘, ⌥ или ⌃. Esc — отмена")
@@ -275,7 +276,7 @@ private struct ClipboardUsageRow: View {
             }
         } label: {
             TiledLabel(symbol: "internaldrive.fill", tint: .gray, title: "Хранить до",
-                       detail: "Записей: \(usage.value.count) · \(ByteCountFormatter.string(fromByteCount: Int64(usage.value.bytes), countStyle: .file))")
+                       detail: String(localized: "Записей: \(usage.value.count) · \(ByteCountFormatter.string(fromByteCount: Int64(usage.value.bytes), countStyle: .file))"))
         }
     }
 }

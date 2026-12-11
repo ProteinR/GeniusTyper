@@ -61,14 +61,14 @@ private struct JournalNumbers: View {
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
             row("Слов", "\(stats.words)" + languages)
-            row("Исправлено автоматически", "\(stats.autoFixes)" + (stats.autoUndos > 0 ? " (отменено: \(stats.autoUndos))" : ""))
-            row("Поставлено ё", "\(stats.yoFixes)" + (stats.yoUndos > 0 ? " (отменено: \(stats.yoUndos))" : ""))
+            row("Исправлено автоматически", "\(stats.autoFixes)" + (stats.autoUndos > 0 ? String(localized: " (отменено: \(stats.autoUndos))") : ""))
+            row("Поставлено ё", "\(stats.yoFixes)" + (stats.yoUndos > 0 ? String(localized: " (отменено: \(stats.yoUndos))") : ""))
             row("Не дал исправить (⇧ + пробел)", "\(stats.autoSkips)")
-            row("Исправил раскладку вручную", "\(stats.wrongLayoutFixes)" + (stats.lateFixes > 0 ? " (после пробела: \(stats.lateFixes))" : ""))
+            row("Исправил раскладку вручную", "\(stats.wrongLayoutFixes)" + (stats.lateFixes > 0 ? String(localized: " (после пробела: \(stats.lateFixes))") : ""))
             row("Исправил Caps Lock посреди слова", "\(stats.capsFixes)")
             row("Исправил опечаток", "\(stats.typoFixes)")
-            row("Переключений раскладки", "\(stats.switches)" + (stats.switches > 0 ? " (Caps Lock: \(stats.capsSwitches), посреди слова: \(stats.midWordSwitches))" : ""))
-            row("Детектор поймал бы", "\(stats.detectorCaught) из \(stats.wrongLayoutFixes)")
+            row("Переключений раскладки", "\(stats.switches)" + (stats.switches > 0 ? String(localized: " (Caps Lock: \(stats.capsSwitches), посреди слова: \(stats.midWordSwitches))") : ""))
+            row("Детектор поймал бы", String(localized: "\(stats.detectorCaught) из \(stats.wrongLayoutFixes)"))
             row("Детектор сработал бы зря", "\(stats.detectorExtra)")
         }
         .font(.callout)
@@ -79,7 +79,7 @@ private struct JournalNumbers: View {
         return parts.isEmpty ? "" : " (\(parts.joined(separator: ", ")))"
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
         GridRow {
             Text(title).foregroundStyle(.secondary)
             Text(value).monospacedDigit()

@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Right click on the icon, above "Завершить".
     @MainActor private func contextMenuItems() -> [NSMenuItem] {
-        let fixing = NSMenuItem(title: "Исправлять текст", action: #selector(toggleFixing), keyEquivalent: "")
+        let fixing = NSMenuItem(title: String(localized: "Исправлять текст"), action: #selector(toggleFixing), keyEquivalent: "")
         fixing.target = self
         fixing.state = Observer.shared.paused ? .off : .on
         var items = [fixing, .separator()]
@@ -180,20 +180,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let combo = ClipboardStore.shared.hotKey
             let key = combo.title.last.map { String($0).lowercased() } ?? ""
             let shows = key.count == 1 && key.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) }
-            let history = NSMenuItem(title: "Буфер обмена", action: #selector(showClipboard), keyEquivalent: shows ? key : "")
+            let history = NSMenuItem(title: String(localized: "Буфер обмена"), action: #selector(showClipboard), keyEquivalent: shows ? key : "")
             if shows { history.keyEquivalentModifierMask = combo.flags.intersection([.command, .shift, .option, .control]) }
             history.target = self
             items.append(history)
         }
         if Prefs.dictationEnabled {
-            let history = NSMenuItem(title: "История диктовок…", action: #selector(showDictationHistory), keyEquivalent: "")
+            let history = NSMenuItem(title: String(localized: "История диктовок…"), action: #selector(showDictationHistory), keyEquivalent: "")
             history.target = self
             items.append(history)
         }
-        let settings = NSMenuItem(title: "Настройки…", action: #selector(showSettings), keyEquivalent: ",")
+        let settings = NSMenuItem(title: String(localized: "Настройки…"), action: #selector(showSettings), keyEquivalent: ",")
         settings.target = self
         items.append(settings)
-        let update = NSMenuItem(title: "Проверить обновления…", action: #selector(checkForUpdates), keyEquivalent: "")
+        let update = NSMenuItem(title: String(localized: "Проверить обновления…"), action: #selector(checkForUpdates), keyEquivalent: "")
         update.target = self
         items.append(update)
         return items

@@ -287,7 +287,7 @@ private struct ShortcutRow: View {
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                Text(recording ? "Нажмите клавишу…" : shortcut.title)
+                Text(recording ? String(localized: "Нажмите клавишу…") : shortcut.title)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))

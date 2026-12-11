@@ -169,23 +169,23 @@ private struct QuickMenuView: View {
         VStack(alignment: .leading, spacing: 2) {
             UpdateBanner()
             if dictation {
-                MenuRow(icon: "clock.fill", tint: .orange, title: "История диктовок", opens: true, selected: side == .history) {
+                MenuRow(icon: "clock.fill", tint: .orange, title: String(localized: "История диктовок"), opens: true, selected: side == .history) {
                     side = .history
                 } hover: { side = .history }
             }
             if clipboard.enabled {
-                MenuRow(icon: "doc.on.clipboard.fill", tint: .teal, title: "Буфер обмена", detail: clipboard.hotKey.title,
+                MenuRow(icon: "doc.on.clipboard.fill", tint: .teal, title: String(localized: "Буфер обмена"), detail: clipboard.hotKey.title,
                         opens: true, selected: side == .clipboard) {
                     side = .clipboard
                 } hover: { side = .clipboard }
             }
             if dictation || clipboard.enabled { Divider().padding(.vertical, 4) }
 
-            SwitchRow(icon: "keyboard.fill", tint: .blue, title: "Исправлять текст", isOn: Binding(
+            SwitchRow(icon: "keyboard.fill", tint: .blue, title: String(localized: "Исправлять текст"), isOn: Binding(
                 get: { !observer.paused }, set: { observer.paused = !$0 }))
                 .help("Раскладка и ё. Выключено — Caps Lock только переключает раскладку")
             if let app = observer.lastApp {
-                SwitchRow(icon: nil, title: "в «\(app.name)»", isOn: Binding(
+                SwitchRow(icon: nil, title: String(localized: "в «\(app.name)»"), isOn: Binding(
                     get: { !observer.autoOffApps.contains(app.id) },
                     set: { observer.setAutoOff(app.id, !$0) }))
                     .disabled(observer.paused)
@@ -197,16 +197,16 @@ private struct QuickMenuView: View {
                 SecureInputRow(holder: secureInput)
             }
             if missingPermission {
-                MenuRow(icon: "exclamationmark.triangle.fill", tint: .orange, title: "Нужны разрешения") {
+                MenuRow(icon: "exclamationmark.triangle.fill", tint: .orange, title: String(localized: "Нужны разрешения")) {
                     close()
                     SettingsWindow.shared.show(page: .general)
                 } hover: { side = nil }
             }
-            MenuRow(icon: "gearshape.fill", tint: .gray, title: "Настройки…", detail: "⌘,") {
+            MenuRow(icon: "gearshape.fill", tint: .gray, title: String(localized: "Настройки…"), detail: "⌘,") {
                 close()
                 SettingsWindow.shared.show()
             } hover: { side = nil }
-            MenuRow(icon: "power", tile: false, title: "Завершить Genius Typer", detail: "⌘Q") {
+            MenuRow(icon: "power", tile: false, title: String(localized: "Завершить Genius Typer"), detail: "⌘Q") {
                 NSApp.terminate(nil)
             } hover: { side = nil }
             // The version is in the settings, under the pages (as in MeetRec).

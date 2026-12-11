@@ -68,7 +68,7 @@ private struct DictationHistory: View {
                     }
                 }
             }
-            HistoryFooter(summary: "Диктовок: \(total) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))",
+            HistoryFooter(summary: String(localized: "Диктовок: \(total) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))"),
                           keep: DictationPage.daysTitle(keepDays)) { navigation.page = .dictation }
         }
         .onAppear(perform: reload)
@@ -201,7 +201,7 @@ private struct ClipboardFooter: View {
     let change: () -> Void
 
     var body: some View {
-        HistoryFooter(summary: "Записей: \(usage.value.count) · \(ByteCountFormatter.string(fromByteCount: Int64(usage.value.bytes), countStyle: .file))",
+        HistoryFooter(summary: String(localized: "Записей: \(usage.value.count) · \(ByteCountFormatter.string(fromByteCount: Int64(usage.value.bytes), countStyle: .file))"),
                       keep: String(localized: "до \(limitMB) МБ"), change: change)
     }
 }

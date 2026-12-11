@@ -732,7 +732,7 @@ struct ClipboardPreview: View {
         var parts: [String] = []
         if let name = store.appName(item.app) { parts.append(name) }
         parts.append(item.date.formatted(date: .abbreviated, time: .shortened))
-        if item.kind == .text, let text = item.text { parts.append("\(text.count) симв.") }
+        if item.kind == .text, let text = item.text { parts.append(String(localized: "\(text.count) симв.")) }
         parts.append(ByteCountFormatter.string(fromByteCount: Int64(item.bytes), countStyle: .file))
         return parts.joined(separator: " · ")
     }

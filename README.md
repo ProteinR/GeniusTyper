@@ -8,6 +8,8 @@
 [![Idle memory 23 MB](https://img.shields.io/badge/idle-23%20MB%20%C2%B7%200%20wake--ups-2ea44f)](#built-for-apple-silicon)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+<p align="center"><img src="docs/images/hero.gif" width="720" alt="Genius Typer in 16 seconds: “ghbdtn” typed in the wrong layout turns into “привет” after the space, Caps Lock switches the layout, English dictation is written into the pill as it is spoken, then the numbers: 23 MB of memory at rest, 0 wake-ups when idle, transcription 100 times faster than real time"></p>
+
 **Genius Typer** is a free, open-source macOS menu bar app for everything about typing for people
 who write in **Russian and English**. A Punto Switcher / Caramba Switcher alternative, a Maccy-style
 clipboard manager and offline voice typing (speech-to-text) in one native app, tuned for Apple
@@ -20,6 +22,9 @@ Silicon (M1, M2, M3, M4, M5):
 - **Voice dictation** on your Mac: hold right ⌥ and talk, the text is typed where the cursor is.
   NVIDIA Parakeet runs locally on the Neural Engine; nothing leaves the Mac unless you choose a cloud
   service.
+
+<p align="center"><img src="docs/images/dictation.gif" width="640" alt="Dictation in Russian and then English: a pill at the bottom of the screen with a red dot breathing with the voice; the words are written in it letter by letter as they are spoken, while a card shows the app's and the speech model's CPU use and memory"></p>
+<p align="center"><sub>A real recording: Russian, then English, transcribed on the Mac as you speak. The card shows the CPU and memory measured live while it was recorded.</sub></p>
 
 It replaces three apps — **Caramba Switcher** (or Punto Switcher), **Maccy** and **TypeWhisper**
 (or superwhisper, MacWhisper dictation) — with one icon, one login item and ~23 MB of memory.
@@ -42,10 +47,12 @@ Each part has its own switch; turn off what you do not need.
 - **Free and open source** (MIT), every number below reproducible with the scripts in the
   repository.
 
-The interface is in **Russian** (the app is for Russian speakers). The strings go through a String
-Catalog (`GeniusTyper/Localizable.xcstrings`), so an English translation can be added.
+The interface is in **English and Russian**, following the system language; Settings → General →
+Language switches it for the app alone.
 
 ## Features
+
+<p align="center"><img src="docs/images/settings.gif" width="640" alt="The settings window: General, Layout, Clipboard, Dictation, Recognition and Indicator pages, each with a coloured icon in the sidebar"></p>
 
 ### Layout (Genius Switcher)
 
@@ -83,6 +90,8 @@ Catalog (`GeniusTyper/Localizable.xcstrings`), so an English translation can be 
 
 ### Dictation (Diktant)
 
+<p align="center"><img src="docs/images/indicators.gif" width="640" alt="The dictation pill in six looks, each a real recording: words as you speak (the default), bars, a dense wave, a line, strands on a dot matrix, and a cat in a wig typing above the bars"></p>
+
 - **Right ⌥** (changeable): hold to talk, or tap to start and tap again to stop. Esc cancels.
 - **Local**: Parakeet Ultra (Moondream's post-trained NVIDIA Parakeet TDT 0.6B v3; 25 European
   languages, automatic detection) via [FluidAudio](https://github.com/FluidInference/FluidAudio) on
@@ -93,11 +102,12 @@ Catalog (`GeniusTyper/Localizable.xcstrings`), so an English translation can be 
 - **Cloud, optional**: Groq, OpenAI, OpenRouter or any OpenAI-compatible `/audio/transcriptions`
   service with your own key (stored in the Keychain). The models come from the provider's own list;
   if the service fails, the local model takes over.
-- Words appear above the pill as you speak, written right in the pill letter by letter, each letter born split into colours that
-  converge, as through a prism
-  (the local model transcribes what was said so far every ~0.6 s; the text pasted is still the
-  transcription of the whole recording).
-- A small pill at the bottom of the screen with the microphone level as bars, a wave, a line or
+- **Words as you speak**, right in the pill: a red dot breathes with your voice, the words are
+  written letter by letter, each letter born split into colours that converge, as through a prism.
+  The local model looks at what was said since the last pause every ~0.6 s and rests while you are
+  silent (a minute of dictation: ~4% CPU for the app, ~18% for the model); the text pasted is still
+  the transcription of the whole recording.
+- With the live words off (or a cloud engine), the pill shows the microphone level as bars, a wave, a line or
   strands on a dot matrix that jump and fan out on sudden sounds such as "d" or "t" (its scale
   adapts to the microphone and the room, and is remembered per microphone), ё restored in the text,
   history with search, kept forever or for 30 days / 90 days / a year, and statistics (words,

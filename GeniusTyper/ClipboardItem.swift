@@ -33,13 +33,13 @@ struct ClipboardItem: Codable, Identifiable, Equatable {
         case .text:
             let trimmed = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let firstLines = trimmed.prefix(300).split(whereSeparator: \.isNewline).joined(separator: " ⏎ ")
-            return firstLines.isEmpty ? "(пробелы)" : String(firstLines)
+            return firstLines.isEmpty ? String(localized: "(пробелы)") : String(firstLines)
         case .image:
-            if let width, let height { return "Изображение \(width) × \(height)" }
-            return "Изображение"
+            if let width, let height { return String(localized: "Изображение \(width) × \(height)") }
+            return String(localized: "Изображение")
         case .files:
             let names = (text ?? "").split(separator: "\n").map { ($0 as NSString).lastPathComponent }
-            return names.count > 1 ? "\(names[0]) и ещё \(names.count - 1)" : names.first ?? "Файл"
+            return names.count > 1 ? String(localized: "\(names[0]) и ещё \(names.count - 1)") : names.first ?? String(localized: "Файл")
         }
     }
 }

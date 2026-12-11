@@ -228,7 +228,7 @@ private struct CloudSection: View {
                 } else if !list.isEmpty {
                     Menu {
                         ForEach(list, id: \.self) { model in
-                            Button(model == id.defaultModel ? "\(model) — рекомендуется" : model) { store.setModel(model, for: id) }
+                            Button(model == id.defaultModel ? String(localized: "\(model) — рекомендуется") : model) { store.setModel(model, for: id) }
                         }
                         Divider()
                         Button("Обновить список") { store.loadModels(id) }
